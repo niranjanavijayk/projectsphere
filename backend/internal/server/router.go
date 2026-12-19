@@ -1,0 +1,107 @@
+package server
+
+import (
+	"log/slog"
+
+	"github.com/gin-gonic/gin"
+
+	"projectsphere/ent"
+	entuser "projectsphere/ent/user"
+	"projectsphere/internal/handler"
+	"projectsphere/internal/middleware"
+	"projectsphere/internal/repository"
+	"projectsphere/internal/service"
+)
+
+// Deps are the things the router needs from the outside world.
+type Deps struct {
+	Logger    *slog.Logger
+	DB        handler.Pinger
+	Client    *ent.Client
+	JWTSecret string
+}
+
+// NewRouter builds the Gin engine, global middleware and every route.
+func NewRouter(d Deps) *gin.Engine {
+	router := gin.New()
+	_ = router.SetTrustedProxies(nil) // do not trust X-Forwarded-For from anyone
+
+	router.Use(
+		middleware.RequestID(),
+		middleware.AccessLog(d.Logger),
+		gin.Recovery(),
+	)
+
+	router.GET("/health", handler.NewHealthHandler(d.DB).Check)
+
+	// ---- repositories (data layer) ----
+	userRepo := repository.NewUserRepository(d.Client)
+	tenantRepo := repository.NewTenantRepository(d.Client)
+	projectRepo := repository.NewProjectRepository(d.Client)
+	taskRepo := repository.NewTaskRepository(d.Client)
+
+	// ---- services (business rules) ----
+	authService := service.NewAuthService(userRepo, d.JWTSecret)
+	tenantService := service.NewTenantService(tenantRepo)
+	userService := service.NewUserService(userRepo)
+	projectService := service.NewProjectService(projectRepo, userRepo)
+	taskService := service.NewTaskService(taskRepo, userRepo, projectService)
+
+	// ---- handlers (HTTP) ----
+	authHandler := handler.NewAuthHandler(authService)
+	tenantHandler := handler.NewTenantHandler(tenantService)
+	userHandler := handler.NewUserHandler(userService)
+	projectHandler := handler.NewProjectHandler(projectService, taskService)
+	taskHandler := handler.NewTaskHandler(taskService)
+
+	authMW := middleware.Auth(d.JWTSecret, d.Client)
+
+	// ---- public / any logged-in user ----
+	authGroup := router.Group("/auth")
+	authGroup.POST("/login", authHandler.Login)
+	authGroup.GET("/me", authMW, authHandler.Me)
+	authGroup.POST("/logout", authMW, func(c *gin.Context) {
+		c.Status(204)
+	})
+
+	// ---- Super Admin only (platform level, no tenant data) ----
+	adminGroup := router.Group("/admin")
+	adminGroup.Use(authMW, middleware.RequireRole(entuser.RoleSuperAdmin))
+	adminGroup.POST("/tenants", tenantHandler.Create)
+	adminGroup.GET("/tenants", tenantHandler.List)
+	adminGroup.PATCH("/tenants/:id/status", tenantHandler.SetStatus)
+
+	// ---- tenant users only. The tenant id comes from the JWT, never from the request. ----
+	orgAdmin := entuser.RoleOrgAdmin
+	pm := entuser.RoleProjectManager
+	member := entuser.RoleTeamMember
+	tenantGroup := router.Group("")
+	tenantGroup.Use(authMW, middleware.RequireRole(orgAdmin, pm, member))
+
+	// users: Org Admin manages, Project Manager can look people up (to assign work)
+	tenantGroup.GET("/users", middleware.RequireRole(orgAdmin, pm), userHandler.List)
+	tenantGroup.GET("/users/:id", middleware.RequireRole(orgAdmin, pm), userHandler.Get)
+	tenantGroup.POST("/users", middleware.RequireRole(orgAdmin), userHandler.Create)
+	tenantGroup.PATCH("/users/:id", middleware.RequireRole(orgAdmin), userHandler.Update)
+
+	// projects: everyone can read what they may see; the service decides who can change what
+	tenantGroup.GET("/projects", projectHandler.List)
+	tenantGroup.POST("/projects", middleware.RequireRole(orgAdmin, pm), projectHandler.Create)
+	tenantGroup.GET("/projects/:id", projectHandler.Get)
+	tenantGroup.PATCH("/projects/:id", projectHandler.Update)
+	tenantGroup.DELETE("/projects/:id", projectHandler.Delete)
+	tenantGroup.GET("/projects/:id/members", projectHandler.ListMembers)
+	tenantGroup.POST("/projects/:id/members", projectHandler.AddMember)
+	tenantGroup.DELETE("/projects/:id/members/:user_id", projectHandler.RemoveMember)
+	tenantGroup.GET("/projects/:id/tasks", projectHandler.ListTasks)
+	tenantGroup.POST("/projects/:id/tasks", projectHandler.CreateTask)
+
+	// tasks
+	tenantGroup.GET("/tasks", taskHandler.List)
+	tenantGroup.GET("/tasks/:id", taskHandler.Get)
+	tenantGroup.PATCH("/tasks/:id", taskHandler.Update)
+	tenantGroup.DELETE("/tasks/:id", taskHandler.Delete)
+	tenantGroup.GET("/my/tasks", taskHandler.ListMine)
+
+	return router
+}

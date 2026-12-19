@@ -1,0 +1,69 @@
+BATCH 3 - users, projects, members, tasks, pagination/search/filter/sort, isolation tests
+
+HOW TO INSTALL
+1) Unzip batch3.zip INTO your main project folder (the one that has backend/ and docker-compose.yml).
+   Say "Yes, replace" when asked about backend/internal/server/router.go (only that one file is replaced).
+   Everything else in the zip is NEW files.
+
+RUN (inside the backend folder):
+   cd backend
+   docker compose up -d db      <- run this one in the MAIN folder if db is not running
+   go mod tidy
+   go test ./... -count=1
+   go run ./cmd/api
+
+Expected: every package says "ok". The tests in internal/server need PostgreSQL to be running.
+If it is not running they are SKIPPED (the line shows a tiny time like 0.01s). A real run of
+internal/server takes about 5-8 seconds. For the screenshot use:
+   go test ./internal/server/ -count=1 -v
+The tests create a private temporary schema (test_...) and delete it afterwards.
+Your real data is not touched.
+
+WHAT WAS CHECKED BEFORE DELIVERY
+- go build, go vet, gofmt: clean.
+- go test ./... : all packages ok, including 11 PostgreSQL integration tests.
+- Sanity check: when I removed the tenant filter from the project lookup on purpose,
+  the isolation test FAILED (tenant B got 200 instead of 404). So the test really protects you.
+
+NEW ENDPOINTS (tenant users only; tenant id always comes from the JWT)
+  Users      GET /users            (org_admin, project_manager)  ?q= &role= &active= &sort=name|email|role|created_at &order=asc|desc &page= &page_size=
+             GET /users/:id        (org_admin, project_manager)
+             POST /users           (org_admin)     {"name","email","password","role"}   role = org_admin | project_manager | team_member
+             PATCH /users/:id      (org_admin)     {"name","role","is_active"}
+  Projects   GET /projects         ?q= &status= &sort=name|status|start_date|end_date|created_at ...
+             POST /projects        (org_admin, project_manager)   {"name", optional description,status,priority,start_date,end_date,manager_id}
+             GET /projects/:id  PATCH /projects/:id  DELETE /projects/:id
+             GET /projects/:id/members   POST /projects/:id/members {"user_id":N}   DELETE /projects/:id/members/:user_id
+  Tasks      POST /projects/:id/tasks   {"title", optional description,priority,due_date,assignee_id}
+             GET  /projects/:id/tasks   ?q= &status= &priority= &assignee_id= &overdue=true &sort=title|status|due_date|created_at|updated_at
+             GET  /tasks                (all tasks you may see)   same filters + project_id=
+             GET  /my/tasks             (tasks assigned to you)
+             GET  /tasks/:id   PATCH /tasks/:id   DELETE /tasks/:id
+  Dates are RFC3339, e.g. "2026-12-31T00:00:00Z".
+  Task status values: todo, in_progress, in_review, done.   Priority: low, medium, high, critical.
+  Project status: planning, active, on_hold, completed, archived.
+
+WHO CAN DO WHAT
+  Org Admin       everything inside their own tenant.
+  Project Manager create projects (becomes manager), manage only THEIR projects, members, tasks.
+  Team Member     sees projects they belong to and tasks assigned to them; can change ONLY the status of their own tasks.
+  Another tenant  always gets 404 (never 403), so ids of other companies are never confirmed.
+
+POSTMAN TRY-OUT ORDER (use your tenant Org Admin token, e.g. arjun@northwindlogistics.test)
+  1. POST /users   create a project manager and a team member
+  2. Log in as the project manager -> POST /projects {"name":"Website Redesign"}
+  3. POST /projects/1/members {"user_id": <member id>}
+  4. POST /projects/1/tasks {"title":"Draw wireframes","assignee_id":<member id>,"priority":"high"}
+  5. Log in as the member -> GET /my/tasks  then PATCH /tasks/1 {"status":"in_progress"}
+  6. Log in as the OTHER tenant's Org Admin (brightpath) -> GET /projects/1  => 404   (screenshot C10)
+  7. As the member: POST /projects {"name":"x"}  => 403                              (screenshot C09)
+  8. POST /projects/1/tasks {"title":""}         => 400                              (screenshot C11)
+  9. GET /projects/1/tasks?page=1&page_size=2&q=wire&sort=title&order=asc            (screenshot C12)
+
+SCREENSHOTS NOW
+  C09_wrong_role_403.png   C10_tenant_isolation_404.png   C11_validation_error_400.png
+  C12_pagination_search.png   D01_go_test_pass.png   D03_isolation_tests_pass.png
+  B02_tables_in_db_client.png (open DBeaver, list the tables)
+
+COMMIT MESSAGE
+  feat: users, projects, members and tasks APIs with tenant isolation tests

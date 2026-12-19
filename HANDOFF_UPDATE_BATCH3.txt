@@ -1,0 +1,26 @@
+Paste these into notes/HANDOFF.md (private file) - replace the matching parts.
+
+PROGRESS: tick Phase 0, 1, 2, 3, 4 and 5 (Phase 5 is code + tests; do Postman check first).
+
+CURRENT STATE
+- Last completed step: Batch 3 - users, projects (+members), tasks (+My Tasks), pagination/search/filter/sort,
+  central error mapping (service.AppError -> handler.respondError), tenant isolation + RBAC integration tests.
+- Files added: dto/{common,user,project,task}.go, repository/{list_options,user_repository_tenant,project_repository,task_repository}.go,
+  service/{errors,actor,user_service,project_service,task_service}.go, handler/{errors,request,mapper,user,project,task}.go,
+  testutil/db.go, server/isolation_test.go (+ router.go replaced).
+- Commands that work: cd backend && go test ./... -count=1 ; go run ./cmd/api
+- Known bugs / TODOs: none known. Audit log + notifications are NOT written yet (Phase 6).
+
+DECISIONS (add to docs/DECISIONS.md)
+- Other tenant's ids answer 404, never 403 (does not reveal that the id exists).
+- Services take dto request structs; handlers never touch Ent; repositories always take tenantID first.
+- Team Member sees tasks assigned to them; Project Manager sees tasks in projects they manage or are assigned.
+- An assignee may change ONLY the task status. An Org Admin cannot deactivate or change the role of themselves.
+- Integration tests use a temporary PostgreSQL schema per test (testutil.NewClient) and skip if the DB is down.
+
+NEXT IMMEDIATE STEP
+Phase 6: comments, attachments (upload/download), notifications, audit log (write on create/update/delete), dashboard stats.
+
+SESSION LOG
+- Batch 3: Users/Projects/Tasks APIs + isolation/RBAC tests. Checked with go build, vet and a real PostgreSQL test run before delivery.
+  Student verified Batch 2 live (login, me, tenant create, org admin login, deactivate -> login blocked).

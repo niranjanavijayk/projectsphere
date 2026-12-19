@@ -12,6 +12,7 @@ func setValidEnv(t *testing.T) {
 
 func TestLoad_UsesDefaults(t *testing.T) {
 	setValidEnv(t)
+	t.Setenv("APP_ENV", "")
 	t.Setenv("APP_PORT", "")
 	t.Setenv("DB_HOST", "")
 	t.Setenv("DB_PORT", "")
@@ -20,7 +21,7 @@ func TestLoad_UsesDefaults(t *testing.T) {
 	if err != nil {
 		t.Fatalf("expected no error, got %v", err)
 	}
-	if cfg.AppPort != "8080" || cfg.DBHost != "localhost" || cfg.DBPort != "5432" {
+	if cfg.AppEnv != "development" || cfg.AppPort != "8080" || cfg.DBHost != "localhost" || cfg.DBPort != "5432" {
 		t.Errorf("unexpected defaults: %+v", cfg)
 	}
 }

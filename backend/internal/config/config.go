@@ -9,6 +9,7 @@ import (
 
 // Config holds every setting the app needs.
 type Config struct {
+	AppEnv     string
 	AppPort    string
 	DBHost     string
 	DBPort     string
@@ -22,6 +23,7 @@ type Config struct {
 // It returns an error if a required one is missing.
 func Load() (*Config, error) {
 	cfg := &Config{
+		AppEnv:     getEnv("APP_ENV", "development"),
 		AppPort:    getEnv("APP_PORT", "8080"),
 		DBHost:     getEnv("DB_HOST", "localhost"),
 		DBPort:     getEnv("DB_PORT", "5432"),
