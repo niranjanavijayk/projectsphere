@@ -37,3 +37,24 @@ Design notes
 - Email is unique platform-wide because there is one login page without a tenant picker.
 - Super admin: `user.tenant_id IS NULL`.
 - Audit log keeps plain ids (no foreign keys) so history survives deletes.
+
+## Database indexes
+
+Every tenant-owned table has a `tenant_id` column. The tasks table has composite indexes
+that start with `tenant_id`, so tenant-scoped queries stay fast:
+
+- `task_tenant_id_status` (tenant_id, status)
+- `task_tenant_id_assignee_id` (tenant_id, assignee_id)
+- `task_tenant_id_due_date` (tenant_id, due_date)
+
+![Indexes on tasks](screenshots/B04_indexes.png)
+
+The query plan below shows the status index being used for
+`WHERE tenant_id = 1 AND status = 'todo'`.
+
+![EXPLAIN ANALYZE](screenshots/B05_explain_analyze.png)
+
+Note: the demo database has only a few rows, so PostgreSQL would normally choose a
+sequential scan, which is cheaper for tiny tables. For this screenshot I ran
+`SET enable_seqscan = off` to show that the index can serve the query.
+With realistic data volumes, the planner picks the index on its own.
