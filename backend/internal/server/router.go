@@ -39,13 +39,19 @@ func NewRouter(d Deps) *gin.Engine {
 	tenantRepo := repository.NewTenantRepository(d.Client)
 	projectRepo := repository.NewProjectRepository(d.Client)
 	taskRepo := repository.NewTaskRepository(d.Client)
+	commentRepo := repository.NewCommentRepository(d.Client)
+	notificationRepo := repository.NewNotificationRepository(d.Client)
+	auditRepo := repository.NewAuditRepository(d.Client)
 
 	// ---- services (business rules) ----
+	auditService := service.NewAuditService(auditRepo)
+	notificationService := service.NewNotificationService(notificationRepo)
 	authService := service.NewAuthService(userRepo, d.JWTSecret)
-	tenantService := service.NewTenantService(tenantRepo)
-	userService := service.NewUserService(userRepo)
-	projectService := service.NewProjectService(projectRepo, userRepo)
-	taskService := service.NewTaskService(taskRepo, userRepo, projectService)
+	tenantService := service.NewTenantService(tenantRepo, auditService)
+	userService := service.NewUserService(userRepo, auditService)
+	projectService := service.NewProjectService(projectRepo, userRepo, notificationService, auditService)
+	taskService := service.NewTaskService(taskRepo, userRepo, projectService, notificationService, auditService)
+	commentService := service.NewCommentService(commentRepo, taskService, notificationService, auditService)
 
 	// ---- handlers (HTTP) ----
 	authHandler := handler.NewAuthHandler(authService)
@@ -53,6 +59,9 @@ func NewRouter(d Deps) *gin.Engine {
 	userHandler := handler.NewUserHandler(userService)
 	projectHandler := handler.NewProjectHandler(projectService, taskService)
 	taskHandler := handler.NewTaskHandler(taskService)
+	commentHandler := handler.NewCommentHandler(commentService)
+	notificationHandler := handler.NewNotificationHandler(notificationService)
+	auditHandler := handler.NewAuditHandler(auditService)
 
 	authMW := middleware.Auth(d.JWTSecret, d.Client)
 
@@ -70,6 +79,7 @@ func NewRouter(d Deps) *gin.Engine {
 	adminGroup.POST("/tenants", tenantHandler.Create)
 	adminGroup.GET("/tenants", tenantHandler.List)
 	adminGroup.PATCH("/tenants/:id/status", tenantHandler.SetStatus)
+	adminGroup.GET("/activity", auditHandler.Platform)
 
 	// ---- tenant users only. The tenant id comes from the JWT, never from the request. ----
 	orgAdmin := entuser.RoleOrgAdmin
@@ -102,6 +112,20 @@ func NewRouter(d Deps) *gin.Engine {
 	tenantGroup.PATCH("/tasks/:id", taskHandler.Update)
 	tenantGroup.DELETE("/tasks/:id", taskHandler.Delete)
 	tenantGroup.GET("/my/tasks", taskHandler.ListMine)
+
+	// comments (the service checks that the caller may see the task)
+	tenantGroup.GET("/tasks/:id/comments", commentHandler.List)
+	tenantGroup.POST("/tasks/:id/comments", commentHandler.Create)
+	tenantGroup.DELETE("/comments/:id", commentHandler.Delete)
+
+	// notifications: always the caller's own
+	tenantGroup.GET("/notifications", notificationHandler.List)
+	tenantGroup.GET("/notifications/unread-count", notificationHandler.UnreadCount)
+	tenantGroup.POST("/notifications/read-all", notificationHandler.MarkAllRead)
+	tenantGroup.PATCH("/notifications/:id/read", notificationHandler.MarkRead)
+
+	// audit log: Org Admin only
+	tenantGroup.GET("/audit-logs", middleware.RequireRole(orgAdmin), auditHandler.List)
 
 	return router
 }

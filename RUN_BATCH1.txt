@@ -1,9 +1,0 @@
-BATCH 1 - what to run (inside the backend folder), in this order:
-
-1) go get entgo.io/ent@latest
-2) go get github.com/lib/pq
-3) go generate ./ent
-4) go mod tidy
-5) go test ./...
-6) (main folder) docker compose up -d db   then   (backend) go run ./cmd/api
-7) open http://localhost:8080/health  -> {"database":"up","status":"ok"}

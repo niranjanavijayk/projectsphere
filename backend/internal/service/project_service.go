@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"time"
 
@@ -15,10 +16,12 @@ import (
 type ProjectService struct {
 	projects *repository.ProjectRepository
 	users    *repository.UserRepository
+	notify   *NotificationService
+	audit    *AuditService
 }
 
-func NewProjectService(projects *repository.ProjectRepository, users *repository.UserRepository) *ProjectService {
-	return &ProjectService{projects: projects, users: users}
+func NewProjectService(projects *repository.ProjectRepository, users *repository.UserRepository, notify *NotificationService, audit *AuditService) *ProjectService {
+	return &ProjectService{projects: projects, users: users, notify: notify, audit: audit}
 }
 
 // canManage: Org Admins manage every project of their tenant,
@@ -94,7 +97,13 @@ func (s *ProjectService) Create(ctx context.Context, a Actor, req dto.CreateProj
 		EndDate:     req.EndDate,
 		ManagerID:   managerID,
 	})
-	return p, translate(err)
+	if err != nil {
+		return nil, translate(err)
+	}
+	s.audit.Record(ctx, a, "project.created", "project", p.ID, map[string]any{"name": p.Name})
+	s.notify.Notify(ctx, a, p.ManagerID, "project_manager_assigned",
+		fmt.Sprintf("You are now the manager of project \"%s\"", p.Name), "project", p.ID)
+	return p, nil
 }
 
 func (s *ProjectService) List(ctx context.Context, a Actor, status string, o ListOptions) ([]*ent.Project, int, error) {
@@ -178,7 +187,15 @@ func (s *ProjectService) Update(ctx context.Context, a Actor, id int, req dto.Up
 		return nil, err
 	}
 	updated, err := s.projects.Update(ctx, a.TenantID, id, patch)
-	return updated, translate(err)
+	if err != nil {
+		return nil, translate(err)
+	}
+	s.audit.Record(ctx, a, "project.updated", "project", updated.ID, map[string]any{"name": updated.Name})
+	if patch.ManagerID != nil {
+		s.notify.Notify(ctx, a, *patch.ManagerID, "project_manager_assigned",
+			fmt.Sprintf("You are now the manager of project \"%s\"", updated.Name), "project", updated.ID)
+	}
+	return updated, nil
 }
 
 func (s *ProjectService) Delete(ctx context.Context, a Actor, id int) error {
@@ -196,6 +213,7 @@ func (s *ProjectService) Delete(ctx context.Context, a Actor, id int) error {
 	if n == 0 {
 		return notFound("project not found")
 	}
+	s.audit.Record(ctx, a, "project.deleted", "project", id, map[string]any{"name": p.Name})
 	return nil
 }
 
@@ -231,6 +249,9 @@ func (s *ProjectService) AddMember(ctx context.Context, a Actor, projectID, user
 		}
 		return translate(err)
 	}
+	s.audit.Record(ctx, a, "project.member_added", "project", p.ID, map[string]any{"user_id": userID})
+	s.notify.Notify(ctx, a, userID, "added_to_project",
+		fmt.Sprintf("You were added to project \"%s\"", p.Name), "project", p.ID)
 	return nil
 }
 
@@ -249,5 +270,6 @@ func (s *ProjectService) RemoveMember(ctx context.Context, a Actor, projectID, u
 	if n == 0 {
 		return notFound("member not found")
 	}
+	s.audit.Record(ctx, a, "project.member_removed", "project", p.ID, map[string]any{"user_id": userID})
 	return nil
 }

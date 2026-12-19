@@ -13,10 +13,11 @@ import (
 
 type UserService struct {
 	users *repository.UserRepository
+	audit *AuditService
 }
 
-func NewUserService(users *repository.UserRepository) *UserService {
-	return &UserService{users: users}
+func NewUserService(users *repository.UserRepository, audit *AuditService) *UserService {
+	return &UserService{users: users, audit: audit}
 }
 
 type UserListFilter struct {
@@ -48,6 +49,7 @@ func (s *UserService) Create(ctx context.Context, a Actor, req dto.CreateUserReq
 		}
 		return nil, translate(err)
 	}
+	s.audit.Record(ctx, a, "user.created", "user", u.ID, map[string]any{"email": u.Email, "role": u.Role.String()})
 	return u, nil
 }
 
@@ -110,5 +112,16 @@ func (s *UserService) Update(ctx context.Context, a Actor, id int, req dto.Updat
 	if err != nil {
 		return nil, translate(err)
 	}
+	changed := []string{}
+	if req.Name != nil {
+		changed = append(changed, "name")
+	}
+	if req.Role != nil {
+		changed = append(changed, "role")
+	}
+	if req.IsActive != nil {
+		changed = append(changed, "is_active")
+	}
+	s.audit.Record(ctx, a, "user.updated", "user", u.ID, map[string]any{"fields": changed})
 	return u, nil
 }

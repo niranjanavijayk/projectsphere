@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 
 	"projectsphere/internal/dto"
+	"projectsphere/internal/middleware"
 	"projectsphere/internal/repository"
 	"projectsphere/internal/service"
 )
@@ -25,7 +26,7 @@ func (h *TenantHandler) Create(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"code": "VALIDATION_ERROR", "message": "invalid request"})
 		return
 	}
-	id, err := h.tenants.Create(c.Request.Context(), repository.CreateTenantInput{
+	id, err := h.tenants.Create(c.Request.Context(), platformActorID(c), repository.CreateTenantInput{
 		Name:             req.Name,
 		Code:             req.Code,
 		ContactName:      req.ContactName,
@@ -82,7 +83,7 @@ func (h *TenantHandler) SetStatus(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"code": "VALIDATION_ERROR", "message": "invalid request"})
 		return
 	}
-	tenant, err := h.tenants.SetStatus(c.Request.Context(), id, req.Active)
+	tenant, err := h.tenants.SetStatus(c.Request.Context(), platformActorID(c), id, req.Active)
 	if err != nil {
 		c.JSON(http.StatusNotFound, gin.H{"code": "NOT_FOUND", "message": "tenant not found"})
 		return
@@ -95,4 +96,12 @@ func (h *TenantHandler) SetStatus(c *gin.Context) {
 		ContactEmail: tenant.ContactEmail,
 		Status:       tenant.Status.String(),
 	})
+}
+
+// platformActorID is the Super Admin's user id, taken from the verified JWT (0 if missing).
+func platformActorID(c *gin.Context) int {
+	if claims, ok := middleware.Claims(c); ok {
+		return claims.UserID
+	}
+	return 0
 }

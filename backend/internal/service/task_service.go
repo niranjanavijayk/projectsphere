@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"fmt"
 	"strings"
 
 	"projectsphere/ent"
@@ -14,10 +15,12 @@ type TaskService struct {
 	tasks    *repository.TaskRepository
 	users    *repository.UserRepository
 	projects *ProjectService
+	notify   *NotificationService
+	audit    *AuditService
 }
 
-func NewTaskService(tasks *repository.TaskRepository, users *repository.UserRepository, projects *ProjectService) *TaskService {
-	return &TaskService{tasks: tasks, users: users, projects: projects}
+func NewTaskService(tasks *repository.TaskRepository, users *repository.UserRepository, projects *ProjectService, notify *NotificationService, audit *AuditService) *TaskService {
+	return &TaskService{tasks: tasks, users: users, projects: projects, notify: notify, audit: audit}
 }
 
 type TaskListFilter struct {
@@ -75,7 +78,15 @@ func (s *TaskService) Create(ctx context.Context, a Actor, projectID int, req dt
 		AssigneeID:  req.AssigneeID,
 		CreatorID:   a.UserID,
 	})
-	return t, translate(err)
+	if err != nil {
+		return nil, translate(err)
+	}
+	s.audit.Record(ctx, a, "task.created", "task", t.ID, map[string]any{"title": t.Title, "project_id": p.ID})
+	if t.AssigneeID != nil {
+		s.notify.Notify(ctx, a, *t.AssigneeID, "task_assigned",
+			fmt.Sprintf("You were assigned the task \"%s\"", t.Title), "task", t.ID)
+	}
+	return t, nil
 }
 
 func (s *TaskService) buildFilter(a Actor, f TaskListFilter) (repository.TaskFilter, error) {
@@ -211,11 +222,54 @@ func (s *TaskService) Update(ctx context.Context, a Actor, id int, req dto.Updat
 		patch.Priority = &pr
 	}
 	updated, err := s.tasks.Update(ctx, a.TenantID, id, patch)
-	return updated, translate(err)
+	if err != nil {
+		return nil, translate(err)
+	}
+	s.afterUpdate(ctx, a, t, p, updated, req)
+	return updated, nil
+}
+
+// afterUpdate writes the audit line and sends notifications once the update succeeded.
+func (s *TaskService) afterUpdate(ctx context.Context, a Actor, before *ent.Task, p *ent.Project, after *ent.Task, req dto.UpdateTaskRequest) {
+	changed := []string{}
+	add := func(isChanged bool, name string) {
+		if isChanged {
+			changed = append(changed, name)
+		}
+	}
+	add(req.Title != nil, "title")
+	add(req.Description != nil, "description")
+	add(req.Status != nil, "status")
+	add(req.Priority != nil, "priority")
+	add(req.DueDate != nil || req.ClearDueDate, "due_date")
+	add(req.AssigneeID != nil || req.Unassign, "assignee")
+
+	details := map[string]any{"fields": changed}
+	statusChanged := before.Status != after.Status
+	if statusChanged {
+		details["status_from"] = before.Status.String()
+		details["status_to"] = after.Status.String()
+	}
+	s.audit.Record(ctx, a, "task.updated", "task", after.ID, details)
+
+	// New assignee gets "you were assigned".
+	if after.AssigneeID != nil && (before.AssigneeID == nil || *before.AssigneeID != *after.AssigneeID) {
+		s.notify.Notify(ctx, a, *after.AssigneeID, "task_assigned",
+			fmt.Sprintf("You were assigned the task \"%s\"", after.Title), "task", after.ID)
+	}
+	// Manager and assignee hear about status changes (never the person who made the change).
+	if statusChanged {
+		recipients := []int{p.ManagerID}
+		if after.AssigneeID != nil {
+			recipients = append(recipients, *after.AssigneeID)
+		}
+		s.notify.NotifyMany(ctx, a, recipients, "task_status_changed",
+			fmt.Sprintf("Task \"%s\" moved to %s", after.Title, after.Status.String()), "task", after.ID)
+	}
 }
 
 func (s *TaskService) Delete(ctx context.Context, a Actor, id int) error {
-	_, p, err := s.loadTask(ctx, a, id)
+	t, p, err := s.loadTask(ctx, a, id)
 	if err != nil {
 		return err
 	}
@@ -229,5 +283,6 @@ func (s *TaskService) Delete(ctx context.Context, a Actor, id int) error {
 	if n == 0 {
 		return notFound("task not found")
 	}
+	s.audit.Record(ctx, a, "task.deleted", "task", id, map[string]any{"title": t.Title})
 	return nil
 }
