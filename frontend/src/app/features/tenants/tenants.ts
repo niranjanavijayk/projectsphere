@@ -16,12 +16,17 @@ const FIELDS = [
   imports: [ReactiveFormsModule],
   template: `
     <h1>Organizations</h1>
-    <form class="row" [formGroup]="form" (ngSubmit)="create()">
+    <button class="new" (click)="d.showModal()">+ Add organization</button>
+    <dialog #d aria-label="Add organization">
+    <h2>Add organization</h2>
+    <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
       @for (f of fields; track f[0]) {
         <input [formControlName]="f[0]" [placeholder]="f[1]" [type]="f[0].endsWith('password') ? 'password' : 'text'" />
       }
       <button [disabled]="form.invalid">Add organization</button>
+      <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
+    </dialog>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <table>
       @for (t of tenants(); track t.id) {

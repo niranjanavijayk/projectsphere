@@ -12,7 +12,10 @@ import { errorMessage } from '../../core/error-message';
   template: `
     <h1>Task board</h1>
     @if (projectId && canManage) {
-      <form class="row" [formGroup]="form" (ngSubmit)="create()">
+      <button class="new" (click)="d.showModal()">+ New task</button>
+    <dialog #d aria-label="New task">
+    <h2>New task</h2>
+    <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
         <input formControlName="title" placeholder="Task title" />
         <select formControlName="priority">
           <option>low</option><option>medium</option><option>high</option><option>critical</option>
@@ -23,7 +26,9 @@ import { errorMessage } from '../../core/error-message';
           @for (m of members(); track m.user_id) { <option [value]="m.user_id">{{ m.name }}</option> }
         </select>
         <button [disabled]="form.invalid">Add task</button>
-      </form>
+        <button type="button" class="ghost" (click)="d.close()">Cancel</button>
+    </form>
+    </dialog>
       @if (people().length) {
         <p class="row">
           <select #u aria-label="Person">

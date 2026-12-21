@@ -13,14 +13,19 @@ import { errorMessage } from '../../core/error-message';
     <h1>Projects</h1>
     <input type="search" placeholder="Search projects" #q (input)="load(q.value)" />
     @if (canCreate) {
-      <form class="row" [formGroup]="form" (ngSubmit)="create()">
+      <button class="new" (click)="d.showModal()">+ New project</button>
+    <dialog #d aria-label="New project">
+    <h2>New project</h2>
+    <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
         <input formControlName="name" placeholder="Project name" />
         <input formControlName="description" placeholder="Description" />
         <select formControlName="priority">
           <option>low</option><option>medium</option><option>high</option><option>critical</option>
         </select>
         <button [disabled]="form.invalid">Create project</button>
-      </form>
+        <button type="button" class="ghost" (click)="d.close()">Cancel</button>
+    </form>
+    </dialog>
     }
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <div class="stats">

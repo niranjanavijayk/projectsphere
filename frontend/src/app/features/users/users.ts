@@ -11,7 +11,10 @@ import { errorMessage } from '../../core/error-message';
   imports: [ReactiveFormsModule],
   template: `
     <h1>People</h1>
-    <form class="row" [formGroup]="form" (ngSubmit)="create()">
+    <button class="new" (click)="d.showModal()">+ Add person</button>
+    <dialog #d aria-label="Add person">
+    <h2>Add person</h2>
+    <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
       <input formControlName="name" placeholder="Name" />
       <input formControlName="email" placeholder="Email" />
       <input formControlName="password" type="password" placeholder="Password (8+ characters)" />
@@ -21,7 +24,9 @@ import { errorMessage } from '../../core/error-message';
         <option value="org_admin">Organization Admin</option>
       </select>
       <button [disabled]="form.invalid">Add person</button>
+      <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
+    </dialog>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <table>
       @for (u of users(); track u.id) {
