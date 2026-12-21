@@ -7,16 +7,24 @@ export const routes: Routes = [
   { path: 'login', loadComponent: () => import('./features/auth/login').then((m) => m.Login) },
   {
     path: '',
+    pathMatch: 'full',
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
+  {
+    path: '',
     canActivate: [authGuard],
     loadComponent: () => import('./layout/shell').then((m) => m.Shell),
     children: [
+      { path: 'organizations', canActivate: [roleGuard('super_admin')], loadComponent: () => import('./features/tenants/tenants').then((m) => m.Tenants) },
+      { path: 'users', canActivate: [roleGuard('org_admin')], loadComponent: () => import('./features/users/users').then((m) => m.Users) },
+      { path: 'projects', canActivate: [roleGuard('org_admin', 'project_manager', 'team_member')], loadComponent: () => import('./features/projects/projects').then((m) => m.Projects) },
+      { path: 'tasks', canActivate: [roleGuard('org_admin', 'project_manager', 'team_member')], loadComponent: () => import('./features/tasks/board').then((m) => m.Board) },
       { path: 'platform', canActivate: [roleGuard('super_admin')], loadComponent: dashboard },
       {
         path: 'dashboard',
         canActivate: [roleGuard('org_admin', 'project_manager', 'team_member')],
         loadComponent: dashboard,
       },
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
     ],
   },
   { path: '**', redirectTo: '' },
