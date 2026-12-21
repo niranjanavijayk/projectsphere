@@ -27,6 +27,8 @@ func respondError(c *gin.Context, err error) {
 		c.JSON(http.StatusConflict, gin.H{"code": "CONFLICT", "message": message})
 	case errors.Is(err, service.ErrInvalid):
 		c.JSON(http.StatusBadRequest, gin.H{"code": "VALIDATION_ERROR", "message": message})
+	case errors.Is(err, service.ErrTooLarge):
+		c.JSON(http.StatusRequestEntityTooLarge, gin.H{"code": "FILE_TOO_LARGE", "message": message})
 	default:
 		slog.Error("unexpected error", "error", err, "path", c.FullPath())
 		c.JSON(http.StatusInternalServerError, gin.H{"code": "INTERNAL_ERROR", "message": "something went wrong"})

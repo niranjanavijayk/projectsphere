@@ -60,6 +60,7 @@ func main() {
 		DB:        store,
 		Client:    store.Client,
 		JWTSecret: cfg.JWTSecret,
+		UploadDir: cfg.UploadDir,
 	})
 	srv := &http.Server{
 		Addr:              ":" + cfg.AppPort,

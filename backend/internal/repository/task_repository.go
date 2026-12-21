@@ -58,10 +58,11 @@ type TaskPatch struct {
 	Unassign     bool
 }
 
-func (r *TaskRepository) ListInTenant(ctx context.Context, tenantID int, f TaskFilter, o ListOptions) ([]*ent.Task, int, error) {
+// taskPredicates turns a filter into database conditions. The tenant condition is ALWAYS first.
+func taskPredicates(tenantID int, f TaskFilter, q string) []predicate.Task {
 	preds := []predicate.Task{enttask.TenantID(tenantID)}
-	if o.Q != "" {
-		preds = append(preds, enttask.Or(enttask.TitleContainsFold(o.Q), enttask.DescriptionContainsFold(o.Q)))
+	if q != "" {
+		preds = append(preds, enttask.Or(enttask.TitleContainsFold(q), enttask.DescriptionContainsFold(q)))
 	}
 	if f.Status != nil {
 		preds = append(preds, enttask.StatusEQ(*f.Status))
@@ -85,6 +86,16 @@ func (r *TaskRepository) ListInTenant(ctx context.Context, tenantID int, f TaskF
 			enttask.HasProjectWith(entproject.ManagerID(uid)),
 		))
 	}
+	return preds
+}
+
+// CountInTenant is used by the dashboard.
+func (r *TaskRepository) CountInTenant(ctx context.Context, tenantID int, f TaskFilter) (int, error) {
+	return r.client.Task.Query().Where(taskPredicates(tenantID, f, "")...).Count(ctx)
+}
+
+func (r *TaskRepository) ListInTenant(ctx context.Context, tenantID int, f TaskFilter, o ListOptions) ([]*ent.Task, int, error) {
+	preds := taskPredicates(tenantID, f, o.Q)
 
 	total, err := r.client.Task.Query().Where(preds...).Count(ctx)
 	if err != nil {

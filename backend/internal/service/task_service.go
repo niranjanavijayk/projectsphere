@@ -160,6 +160,9 @@ func isAssignee(a Actor, t *ent.Task) bool {
 func (s *TaskService) loadTask(ctx context.Context, a Actor, id int) (*ent.Task, *ent.Project, error) {
 	t, err := s.tasks.GetInTenant(ctx, a.TenantID, id)
 	if err != nil {
+		if ent.IsNotFound(err) {
+			return nil, nil, notFound("task not found")
+		}
 		return nil, nil, translate(err)
 	}
 	p := t.Edges.Project

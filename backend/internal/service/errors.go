@@ -12,6 +12,7 @@ var (
 	ErrForbidden = errors.New("forbidden")
 	ErrConflict  = errors.New("conflict")
 	ErrInvalid   = errors.New("invalid input")
+	ErrTooLarge  = errors.New("too large")
 )
 
 // AppError carries a safe, human-readable message plus its kind.
@@ -27,6 +28,7 @@ func notFound(msg string) error  { return &AppError{Kind: ErrNotFound, Msg: msg}
 func forbidden(msg string) error { return &AppError{Kind: ErrForbidden, Msg: msg} }
 func conflict(msg string) error  { return &AppError{Kind: ErrConflict, Msg: msg} }
 func invalid(msg string) error   { return &AppError{Kind: ErrInvalid, Msg: msg} }
+func tooLarge(msg string) error  { return &AppError{Kind: ErrTooLarge, Msg: msg} }
 
 // translate converts database errors into AppErrors. Unknown errors are returned
 // unchanged, so the handler answers 500 and never leaks database details.

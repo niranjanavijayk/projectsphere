@@ -2,6 +2,8 @@ package server
 
 import (
 	"log/slog"
+	"os"
+	"path/filepath"
 
 	"github.com/gin-gonic/gin"
 
@@ -19,10 +21,19 @@ type Deps struct {
 	DB        handler.Pinger
 	Client    *ent.Client
 	JWTSecret string
+	// UploadDir is where attachment files are stored. Empty = a folder inside the OS temp dir.
+	UploadDir string
+	// MaxUploadBytes limits ONE uploaded file. 0 = default (10 MB).
+	MaxUploadBytes int64
 }
 
 // NewRouter builds the Gin engine, global middleware and every route.
 func NewRouter(d Deps) *gin.Engine {
+	uploadDir := d.UploadDir
+	if uploadDir == "" {
+		uploadDir = filepath.Join(os.TempDir(), "projectsphere_uploads")
+	}
+
 	router := gin.New()
 	_ = router.SetTrustedProxies(nil) // do not trust X-Forwarded-For from anyone
 
@@ -42,6 +53,7 @@ func NewRouter(d Deps) *gin.Engine {
 	commentRepo := repository.NewCommentRepository(d.Client)
 	notificationRepo := repository.NewNotificationRepository(d.Client)
 	auditRepo := repository.NewAuditRepository(d.Client)
+	attachmentRepo := repository.NewAttachmentRepository(d.Client)
 
 	// ---- services (business rules) ----
 	auditService := service.NewAuditService(auditRepo)
@@ -52,6 +64,8 @@ func NewRouter(d Deps) *gin.Engine {
 	projectService := service.NewProjectService(projectRepo, userRepo, notificationService, auditService)
 	taskService := service.NewTaskService(taskRepo, userRepo, projectService, notificationService, auditService)
 	commentService := service.NewCommentService(commentRepo, taskService, notificationService, auditService)
+	attachmentService := service.NewAttachmentService(attachmentRepo, taskService, notificationService, auditService, uploadDir, d.MaxUploadBytes)
+	dashboardService := service.NewDashboardService(taskRepo, projectRepo, userRepo, tenantRepo, auditService)
 
 	// ---- handlers (HTTP) ----
 	authHandler := handler.NewAuthHandler(authService)
@@ -62,6 +76,8 @@ func NewRouter(d Deps) *gin.Engine {
 	commentHandler := handler.NewCommentHandler(commentService)
 	notificationHandler := handler.NewNotificationHandler(notificationService)
 	auditHandler := handler.NewAuditHandler(auditService)
+	attachmentHandler := handler.NewAttachmentHandler(attachmentService, d.MaxUploadBytes)
+	dashboardHandler := handler.NewDashboardHandler(dashboardService)
 
 	authMW := middleware.Auth(d.JWTSecret, d.Client)
 
@@ -80,6 +96,7 @@ func NewRouter(d Deps) *gin.Engine {
 	adminGroup.GET("/tenants", tenantHandler.List)
 	adminGroup.PATCH("/tenants/:id/status", tenantHandler.SetStatus)
 	adminGroup.GET("/activity", auditHandler.Platform)
+	adminGroup.GET("/dashboard", dashboardHandler.Platform)
 
 	// ---- tenant users only. The tenant id comes from the JWT, never from the request. ----
 	orgAdmin := entuser.RoleOrgAdmin
@@ -117,6 +134,15 @@ func NewRouter(d Deps) *gin.Engine {
 	tenantGroup.GET("/tasks/:id/comments", commentHandler.List)
 	tenantGroup.POST("/tasks/:id/comments", commentHandler.Create)
 	tenantGroup.DELETE("/comments/:id", commentHandler.Delete)
+
+	// attachments (the service checks that the caller may see the task)
+	tenantGroup.GET("/tasks/:id/attachments", attachmentHandler.List)
+	tenantGroup.POST("/tasks/:id/attachments", attachmentHandler.Upload)
+	tenantGroup.GET("/attachments/:id/download", attachmentHandler.Download)
+	tenantGroup.DELETE("/attachments/:id", attachmentHandler.Delete)
+
+	// dashboard: numbers only over what the caller may see
+	tenantGroup.GET("/dashboard", dashboardHandler.Tenant)
 
 	// notifications: always the caller's own
 	tenantGroup.GET("/notifications", notificationHandler.List)

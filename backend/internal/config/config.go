@@ -17,6 +17,7 @@ type Config struct {
 	DBPassword string
 	DBName     string
 	JWTSecret  string
+	UploadDir  string // folder where uploaded files are stored (never inside git)
 }
 
 // Load reads settings from environment variables.
@@ -31,6 +32,7 @@ func Load() (*Config, error) {
 		DBPassword: getEnv("DB_PASSWORD", ""),
 		DBName:     getEnv("DB_NAME", ""),
 		JWTSecret:  getEnv("JWT_SECRET", ""),
+		UploadDir:  getEnv("UPLOAD_DIR", "uploads"),
 	}
 
 	required := map[string]string{
