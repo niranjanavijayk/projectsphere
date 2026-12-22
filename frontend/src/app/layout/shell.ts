@@ -12,6 +12,7 @@ const NAV: { label: string; path: string; roles: Role[] }[] = [
   { label: 'Projects', path: '/projects', roles: ['org_admin', 'project_manager', 'team_member'] },
   { label: 'Task board', path: '/tasks', roles: ['org_admin', 'project_manager', 'team_member'] },
   { label: 'People', path: '/users', roles: ['org_admin'] },
+  { label: 'Audit log', path: '/audit', roles: ['org_admin'] },
   { label: 'Organizations', path: '/organizations', roles: ['super_admin'] },
 ];
 

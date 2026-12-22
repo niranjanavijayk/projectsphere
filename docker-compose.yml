@@ -16,5 +16,26 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "4300:80"
+    depends_on:
+      - api
+
 volumes:
   db_data:
+  uploads:

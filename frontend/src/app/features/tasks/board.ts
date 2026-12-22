@@ -5,10 +5,11 @@ import { ActivatedRoute } from '@angular/router';
 import { Member, Page, Task } from '../../core/api.models';
 import { AuthStore } from '../../core/auth.store';
 import { errorMessage } from '../../core/error-message';
+import { TaskDetail } from './task-detail';
 
 @Component({
   selector: 'app-board',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, TaskDetail],
   template: `
     <h1>Task board</h1>
     @if (projectId && canManage) {
@@ -40,6 +41,14 @@ import { errorMessage } from '../../core/error-message';
     } @else if (canManage) { <p>Open a project from Projects to add tasks.</p> }
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 
+    <dialog #detail aria-label="Task details" (close)="selected.set(undefined)">
+      @if (selected(); as task) {
+        <h2>{{ task.title }}</h2>
+        <app-task-detail [taskId]="task.id" />
+        <button type="button" class="ghost" (click)="detail.close()">Close</button>
+      }
+    </dialog>
+
     <div class="kanban">
       @for (col of columns; track col) {
         <section (dragover)="$event.preventDefault()" (drop)="drop(col)">
@@ -48,6 +57,7 @@ import { errorMessage } from '../../core/error-message';
             @if (t.status === col) {
               <article draggable="true" (dragstart)="dragged = t" [class.overdue]="t.overdue">
                 <strong>{{ t.title }}</strong>
+                <button type="button" class="ghost" (click)="selected.set(t); detail.showModal()">Comments and files</button>
                 <span class="tag">{{ t.priority }}</span>
                 @if (t.overdue) { <span class="tag">overdue</span> }
                 <select aria-label="Status" (change)="move(t, $any($event.target).value)">
@@ -72,6 +82,7 @@ export class Board {
   people = signal<{ id: number; name: string }[]>([]);
   error = signal('');
   dragged?: Task;
+  selected = signal<Task | undefined>(undefined);
   form = inject(FormBuilder).nonNullable.group({ title: ['', Validators.required], priority: 'medium', due: '', assignee: '' });
 
   constructor() {
