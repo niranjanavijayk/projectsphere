@@ -30,7 +30,6 @@ const NAV: { label: string; path: string; roles: Role[] }[] = [
         <span>{{ user.name }}, {{ labels[user.role] }}</span>
       }
       @if (auth.role() !== 'super_admin') { <app-bell /> }
-      <button (click)="toggleTheme()">Light / dark</button>
       <button (click)="logout()">Sign out</button>
     </header>
     <main><router-outlet /></main>
@@ -42,15 +41,6 @@ export class Shell {
   private router = inject(Router);
   labels = ROLE_LABELS;
   links = computed(() => NAV.filter((item) => item.roles.includes(this.auth.role()!)));
-
-  constructor() {
-    document.body.classList.toggle('dark', localStorage.getItem('ps_theme') === 'dark');
-  }
-
-  toggleTheme() {
-    const dark = document.body.classList.toggle('dark');
-    localStorage.setItem('ps_theme', dark ? 'dark' : 'light');
-  }
 
   logout() {
     const done = () => {
