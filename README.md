@@ -62,19 +62,80 @@ CI runs these and builds the Docker images on every push.
 
 Lists accept `page`, `page_size`, `q`, `sort`, `order` and filters.
 
-## Security
-- bcrypt password hashes and expiring JWTs
-- Role checks on routes and ownership checks in services
-- Tenant filtering in every repository query
-- Login limit of 10 failures per minute per address
-- Security headers and request size limits
-- Uploads limited to 10 MB, with type checks and random stored names
+## System design
 
-## Known limitations and next steps
-- The login limit is held in memory, so it covers one API instance.
-- The token is kept in session storage, which a script injection could read.
-- Screens load up to 100 items and do not yet have paging controls.
-- To add: refresh tokens, object storage, API documentation, end-to-end and load tests.
+### Request flow
+```mermaid
+sequenceDiagram
+  participant U as Angular
+  participant M as Middleware
+  participant S as Service
+  participant D as PostgreSQL
+  U->>M: Request with JWT
+  M->>M: Verify token and role
+  M->>S: User ID, role, tenant ID
+  S->>S: Check permission on the record
+  S->>D: Query filtered by tenant ID
+  D-->>U: Result, or 404 if not in this tenant
+```
+
+### Layers
+- **Handler:** reads the request and writes the response.
+- **Service:** business rules and permission checks.
+- **Repository:** database queries, always scoped to the tenant.
+
+### Deployment
+Docker Compose runs three containers: nginx with the Angular build, the Go API and PostgreSQL. Database data and uploads live in volumes.
+
+### Scaling path
+| Limit today | Change when it matters | Cost |
+|---|---|---|
+| Files on a local volume | Object storage, before adding API instances | Another service to secure |
+| Login limit held in memory | Shared store such as Redis | Network call on sign-in |
+| Tenant filtering in code only | PostgreSQL row-level security as a second barrier | More migration and test work |
+| Notifications written during the request | Background queue | Delayed delivery and retries |
+
+## Security
+| Threat | Protection |
+|---|---|
+| Reading another organization's data | Tenant ID comes from the token; queries filter by it; returns 404 |
+| Using a higher role's actions | Route role checks and record checks in services |
+| Password theft from the database | bcrypt hashes |
+| Password guessing | 10 failed sign-ins per minute per address |
+| Malicious upload | 10 MB limit, type checks, random stored names, served as downloads |
+| Oversized requests | 1 MB limit on non-upload requests |
+| Browser attacks | `nosniff`, frame denial and referrer policy headers |
+
+**Remaining risks:** a token in session storage can be read by injected script, and an issued token cannot be revoked on logout. Shorter lifetimes with refresh tokens would reduce this.
+
+## Testing
+| Level | What it covers | Command |
+|---|---|---|
+| Backend unit | Passwords, tokens, configuration, request ID, login limit | `go test ./...` |
+| Backend API | Roles, tenant isolation, collaboration, attachments, dashboards | `go test ./... -p 1 -count=1` |
+| Frontend unit | Authentication behaviour | `npm test -- --watch=false` |
+| Pipeline | `go vet`, tests, Angular build, Docker images | GitHub Actions on every push |
+
+Database tests need PostgreSQL running. Frontend coverage is currently small, and there are no end-to-end or load tests yet.
+
+## Performance
+- Composite indexes support the common tenant-scoped filters.
+- List APIs are paginated on the server. Most screens load up to 100 items and have no paging controls yet.
+- The database connection pool is capped at 25.
+- Angular feature routes load only when visited.
+- Query plan evidence is in the screenshots below. No load test has been run, so no response-time figures are claimed.
+
+## Technical decisions
+| Decision | Why | Alternative | Trade-off |
+|---|---|---|---|
+| Shared database and schema | Simple to run and migrate | Schema or database per tenant | One missed filter could leak data, so isolation is tested |
+| JWT with bcrypt | No session store needed | Server sessions | Harder to revoke |
+| Handler, service, repository | One place for each concern | Database calls in handlers | More files |
+| Globally unique email | One sign-in page without an organization field | Unique per organization | A person cannot reuse an email across organizations |
+| Files on disk, details in database | Simple for this scale | Object storage | Ties uploads to one server |
+| Best-effort audit and notifications | A logging failure does not block work | Same transaction | An entry can be missed |
+
+Full notes are in the [decision log](docs/DECISIONS.md).
 
 ## Screenshots
 ### Super Admin sign-in
