@@ -109,6 +109,8 @@ func NewRouter(d Deps) *gin.Engine {
 	tenantGroup.Use(authMW, middleware.RequireRole(orgAdmin, pm, member))
 
 	// users: Org Admin manages, Project Manager can look people up (to assign work)
+	tenantGroup.GET("/organization", tenantHandler.Profile)
+	tenantGroup.PATCH("/organization", middleware.RequireRole(orgAdmin), tenantHandler.UpdateProfile)
 	tenantGroup.GET("/users", middleware.RequireRole(orgAdmin, pm), userHandler.List)
 	tenantGroup.GET("/users/:id", middleware.RequireRole(orgAdmin, pm), userHandler.Get)
 	tenantGroup.POST("/users", middleware.RequireRole(orgAdmin), userHandler.Create)

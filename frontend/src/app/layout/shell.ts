@@ -34,12 +34,23 @@ const NAV: { label: string; path: string; roles: Role[] }[] = [
         <span>{{ user.name }}, {{ labels[user.role] }}</span>
       }
       @if (auth.role() !== 'super_admin') { <app-bell /> }
+      <button type="button" (click)="toggleTheme()">{{ light ? 'Dark mode' : 'Light mode' }}</button>
       <button (click)="logout()">Sign out</button>
     </header>
     <main><router-outlet /></main>
   `,
 })
 export class Shell {
+  light = false;
+  constructor() {
+    try { this.light = localStorage.getItem('theme') === 'light'; } catch { /* storage blocked */ }
+    document.body.classList.toggle('light', this.light);
+  }
+  toggleTheme() {
+    this.light = !this.light;
+    document.body.classList.toggle('light', this.light);
+    try { localStorage.setItem('theme', this.light ? 'light' : 'dark'); } catch { /* storage blocked */ }
+  }
   auth = inject(AuthStore);
   private http = inject(HttpClient);
   private router = inject(Router);

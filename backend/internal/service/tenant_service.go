@@ -49,3 +49,12 @@ func (s *TenantService) SetStatus(ctx context.Context, actorID, id int, active b
 	s.audit.RecordPlatform(ctx, actorID, action, "tenant", tenant.ID, map[string]any{"name": tenant.Name})
 	return tenant, nil
 }
+
+// Profile returns the caller's own organization; the ID comes from the token.
+func (s *TenantService) Profile(ctx context.Context, a Actor) (*ent.Tenant, error) {
+	return s.tenants.Get(ctx, a.TenantID)
+}
+
+func (s *TenantService) UpdateProfile(ctx context.Context, a Actor, name, contactName, contactEmail string) (*ent.Tenant, error) {
+	return s.tenants.UpdateProfile(ctx, a.TenantID, name, contactName, contactEmail)
+}

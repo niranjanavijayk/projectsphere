@@ -1,0 +1,20 @@
+body.light {
+  color-scheme: light; --bad: #b3261e; color: #17171a; background: #f4f4f6;
+  app-shell main { background: #f4f4f6; }
+  app-shell header { background: #fff; color: #44444c; }
+  app-shell header strong, app-shell header button { color: #17171a; }
+  app-shell header button { border-color: #b9b9c2; }
+  app-shell nav a, .stats dt, .stats p, .bar, .tag { color: #44444c; }
+  app-shell nav a.active { color: #fff; background: #17171a; }
+  a, .ghost { color: #17171a; }
+  input, select { color: #17171a; background: #fff; border-color: #b9b9c2; }
+  button:not(.ghost) { color: #fff; background: #17171a; }
+  .ghost { background: transparent; border-color: #b9b9c2; }
+  .stats > div, table, dialog, .kanban article, .notes, .panel { color: #17171a; background: #fff; border-color: #d5d5dc; }
+  tr:hover td { background: #ececf0; }
+  td { border-color: #e2e2e7; }
+  td button:not(.ghost) { color: #17171a; background: transparent; border-color: #b9b9c2; }
+  app-shell header button:not(.ghost) { color: #17171a; background: transparent; }
+  meter, meter::-webkit-meter-bar { background: #d5d5dc; }
+  meter::-webkit-meter-optimum-value { background: #17171a; }
+}

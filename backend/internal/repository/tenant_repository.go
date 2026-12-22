@@ -111,3 +111,13 @@ func stringPointer(value string) *string {
 	}
 	return &value
 }
+
+// Get returns one organization.
+func (r *TenantRepository) Get(ctx context.Context, id int) (*ent.Tenant, error) {
+	return r.client.Tenant.Get(ctx, id)
+}
+
+// UpdateProfile changes the fields an organization may edit about itself.
+func (r *TenantRepository) UpdateProfile(ctx context.Context, id int, name, contactName, contactEmail string) (*ent.Tenant, error) {
+	return r.client.Tenant.UpdateOneID(id).SetName(name).SetContactName(contactName).SetContactEmail(contactEmail).Save(ctx)
+}
