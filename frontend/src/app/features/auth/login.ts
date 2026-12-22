@@ -1,3 +1,4 @@
+import { AutofocusDirective } from '../../shared/directives';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -8,12 +9,12 @@ import { errorMessage } from '../../core/error-message';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule],
+  imports: [AutofocusDirective, ReactiveFormsModule],
   template: `
     <main class="login">
       <form class="panel" [formGroup]="form" (ngSubmit)="submit()">
         <h1>ProjectSphere</h1>
-        <label>Email <input type="email" formControlName="email" autocomplete="username" /></label>
+        <label>Email <input appAutofocus type="email" formControlName="email" autocomplete="username" /></label>
         @if (form.controls.email.touched && form.controls.email.invalid) {
           <small class="error">Enter a valid email address.</small>
         }

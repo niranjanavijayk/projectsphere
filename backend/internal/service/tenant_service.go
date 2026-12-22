@@ -28,8 +28,11 @@ func (s *TenantService) Create(ctx context.Context, actorID int, input repositor
 	return tenant.ID, nil
 }
 
-func (s *TenantService) List(ctx context.Context, limit, offset int) ([]*ent.Tenant, int, error) {
-	return s.tenants.List(ctx, limit, offset)
+// TenantFilter lets handlers filter without importing the repository.
+type TenantFilter = repository.TenantFilter
+
+func (s *TenantService) List(ctx context.Context, limit, offset int, filter repository.TenantFilter) ([]*ent.Tenant, int, error) {
+	return s.tenants.List(ctx, limit, offset, filter)
 }
 
 func (s *TenantService) SetStatus(ctx context.Context, actorID, id int, active bool) (*ent.Tenant, error) {

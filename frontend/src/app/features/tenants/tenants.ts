@@ -1,10 +1,9 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Page } from '../../core/api.models';
 import { errorMessage } from '../../core/error-message';
-
-interface Tenant { id: number; name: string; code: string; status: string; }
+import { Query, Tenant, TenantService } from '../../core/services/api.services';
+import { ListBar } from '../../shared/list-bar';
 
 const FIELDS = [
   ['name', 'Organization name'], ['code', 'Short code'], ['contact_email', 'Contact email'],
@@ -13,7 +12,7 @@ const FIELDS = [
 
 @Component({
   selector: 'app-tenants',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ListBar],
   template: `
     <h1>Organizations</h1>
     <button class="new" (click)="d.showModal()">+ Add organization</button>
@@ -28,6 +27,8 @@ const FIELDS = [
     </form>
     </dialog>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    <app-list-bar [sorts]="['name', 'created_at']" filterKey="status" [filterOptions]="['active', 'inactive']"
+      [total]="total()" (changed)="query = $event; load()" />
     <table>
       @for (t of tenants(); track t.id) {
         <tr>
@@ -39,7 +40,9 @@ const FIELDS = [
   `,
 })
 export class Tenants {
-  private http = inject(HttpClient);
+  private api = inject(TenantService);
+  query: Query = {};
+  total = signal(0);
   fields = FIELDS;
   form = new FormGroup(
     Object.fromEntries(FIELDS.map(([key]) => [key, new FormControl('', { nonNullable: true, validators: Validators.required })])),
@@ -48,16 +51,15 @@ export class Tenants {
   error = signal('');
   private fail = (e: HttpErrorResponse) => this.error.set(errorMessage(e));
 
-  constructor() { this.load(); }
   load() {
-    this.http.get<Page<Tenant>>('/api/admin/tenants?page_size=100').subscribe({ next: (r) => this.tenants.set(r.data), error: this.fail });
+    this.api.list(this.query).subscribe({ next: (r) => { this.tenants.set(r.data); this.total.set(r.total); }, error: this.fail });
   }
   create() {
     this.error.set('');
-    this.http.post('/api/admin/tenants', this.form.getRawValue()).subscribe({ next: () => { this.form.reset(); this.load(); }, error: this.fail });
+    this.api.create(this.form.getRawValue()).subscribe({ next: () => { this.form.reset(); this.load(); }, error: this.fail });
   }
   toggle(t: Tenant) {
-    this.http.patch(`/api/admin/tenants/${t.id}/status`, { active: t.status !== 'active' })
+    this.api.setActive(t.id, t.status !== 'active')
       .subscribe({ next: () => this.load(), error: this.fail });
   }
 }

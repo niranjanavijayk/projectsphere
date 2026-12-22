@@ -1,14 +1,16 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Page } from '../../core/api.models';
 import { User } from '../../core/auth.models';
 import { AuthStore } from '../../core/auth.store';
 import { errorMessage } from '../../core/error-message';
+import { Query, UserService } from '../../core/services/api.services';
+import { ListBar } from '../../shared/list-bar';
+import { StatusLabelPipe } from '../../shared/pipes';
 
 @Component({
   selector: 'app-users',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ListBar, StatusLabelPipe],
   template: `
     <h1>People</h1>
     <button class="new" (click)="d.showModal()">+ Add person</button>
@@ -28,12 +30,18 @@ import { errorMessage } from '../../core/error-message';
     </form>
     </dialog>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    <app-list-bar [sorts]="['name', 'email', 'role', 'created_at']" filterKey="role"
+      [filterOptions]="['org_admin', 'project_manager', 'team_member']" [total]="total()" (changed)="query = $event; load()" />
     <table>
       @for (u of users(); track u.id) {
         <tr>
-          <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td>
+          <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role | statusLabel }}</td>
           <td>
+            <button type="button" class="ghost" (click)="edit(u)">Edit name</button>
             @if (u.id !== me) {
+              <select aria-label="Role" (change)="update(u, { role: $any($event.target).value })">
+                @for (r of ['org_admin', 'project_manager', 'team_member']; track r) { <option [value]="r" [selected]="r === u.role">{{ r | statusLabel }}</option> }
+              </select>
               <button (click)="toggle(u)">{{ u.is_active ? 'Deactivate' : 'Activate' }}</button>
             }
           </td>
@@ -43,7 +51,9 @@ import { errorMessage } from '../../core/error-message';
   `,
 })
 export class Users {
-  private http = inject(HttpClient);
+  private api = inject(UserService);
+  query: Query = {};
+  total = signal(0);
   me = inject(AuthStore).user()?.id;
   users = signal<User[]>([]);
   error = signal('');
@@ -55,15 +65,21 @@ export class Users {
   });
   private fail = (e: HttpErrorResponse) => this.error.set(errorMessage(e));
 
-  constructor() { this.load(); }
   load() {
-    this.http.get<Page<User>>('/api/users?page_size=100').subscribe({ next: (r) => this.users.set(r.data), error: this.fail });
+    this.api.list(this.query).subscribe({ next: (r) => { this.users.set(r.data); this.total.set(r.total); }, error: this.fail });
   }
   create() {
     this.error.set('');
-    this.http.post('/api/users', this.form.getRawValue()).subscribe({ next: () => { this.form.reset(); this.load(); }, error: this.fail });
+    this.api.create(this.form.getRawValue()).subscribe({ next: () => { this.form.reset(); this.load(); }, error: this.fail });
+  }
+  edit(u: User) {
+    const name = prompt('Name', u.name)?.trim();
+    if (name) this.update(u, { name });
+  }
+  update(u: User, body: object) {
+    this.api.update(u.id, body).subscribe({ next: () => this.load(), error: this.fail });
   }
   toggle(u: User) {
-    this.http.patch(`/api/users/${u.id}`, { is_active: !u.is_active }).subscribe({ next: () => this.load(), error: this.fail });
+    this.api.update(u.id, { is_active: !u.is_active }).subscribe({ next: () => this.load(), error: this.fail });
   }
 }

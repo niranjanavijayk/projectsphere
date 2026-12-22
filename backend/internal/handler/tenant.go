@@ -51,7 +51,9 @@ func (h *TenantHandler) List(c *gin.Context) {
 	if pageSize < 1 || pageSize > 100 {
 		pageSize = 20
 	}
-	items, total, err := h.tenants.List(c.Request.Context(), pageSize, (page-1)*pageSize)
+	items, total, err := h.tenants.List(c.Request.Context(), pageSize, (page-1)*pageSize, service.TenantFilter{
+		Search: c.Query("q"), Status: c.Query("status"), Sort: c.Query("sort"), Desc: c.Query("order") == "desc",
+	})
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"code": "INTERNAL_ERROR", "message": "could not list tenants"})
 		return

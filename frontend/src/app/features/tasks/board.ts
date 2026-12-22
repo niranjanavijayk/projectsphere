@@ -5,11 +5,14 @@ import { ActivatedRoute } from '@angular/router';
 import { Member, Page, Task } from '../../core/api.models';
 import { AuthStore } from '../../core/auth.store';
 import { errorMessage } from '../../core/error-message';
+import { Query, TaskService } from '../../core/services/api.services';
+import { ListBar } from '../../shared/list-bar';
+import { StatusLabelPipe } from '../../shared/pipes';
 import { TaskDetail } from './task-detail';
 
 @Component({
   selector: 'app-board',
-  imports: [ReactiveFormsModule, TaskDetail],
+  imports: [ReactiveFormsModule, TaskDetail, ListBar, StatusLabelPipe],
   template: `
     <h1>Task board</h1>
     @if (projectId && canManage) {
@@ -56,6 +59,8 @@ import { TaskDetail } from './task-detail';
       }
     </dialog>
 
+    <app-list-bar [sorts]="['created_at', 'title', 'due_date', 'status']" filterKey="priority"
+      [filterOptions]="['low', 'medium', 'high', 'critical']" [total]="total()" (changed)="query = $event; load()" />
     <div class="kanban">
       @for (col of columns; track col) {
         <section (dragover)="$event.preventDefault()" (drop)="drop(col)">
@@ -81,6 +86,9 @@ import { TaskDetail } from './task-detail';
 export class Board {
   private http = inject(HttpClient);
   private role = inject(AuthStore).role();
+  private api = inject(TaskService);
+  query: Query = {};
+  total = signal(0);
   canManage = this.role !== 'team_member';
   projectId = inject(ActivatedRoute).snapshot.queryParamMap.get('project');
   columns = ['todo', 'in_progress', 'in_review', 'done'];
@@ -93,7 +101,6 @@ export class Board {
   form = inject(FormBuilder).nonNullable.group({ title: ['', Validators.required], priority: 'medium', due: '', assignee: '' });
 
   constructor() {
-    this.load();
     if (this.projectId && this.canManage) {
       this.loadMembers();
       this.http.get<Page<{ id: number; name: string }>>('/api/users?page_size=100').subscribe((r) => this.people.set(r.data));
@@ -103,8 +110,7 @@ export class Board {
   private fail = (e: HttpErrorResponse) => this.error.set(errorMessage(e));
 
   load() {
-    const url = this.projectId ? `/api/projects/${this.projectId}/tasks` : '/api/tasks';
-    this.http.get<Page<Task>>(url, { params: { page_size: 100 } }).subscribe({ next: (r) => this.tasks.set(r.data), error: this.fail });
+    this.api.list(this.projectId, this.query).subscribe({ next: (r) => { this.tasks.set(r.data); this.total.set(r.total); }, error: this.fail });
   }
   loadMembers() {
     this.http.get<Member[] | Page<Member>>(`/api/projects/${this.projectId}/members`)
@@ -123,19 +129,19 @@ export class Board {
       due_date: due ? `${due}T00:00:00Z` : null,
       assignee_id: assignee ? Number(assignee) : null,
     };
-    this.http.post(`/api/projects/${this.projectId}/tasks`, body).subscribe({
+    this.api.create(this.projectId!, body).subscribe({
       next: () => { this.form.reset(); this.load(); },
       error: this.fail,
     });
   }
   rename(task: Task, title: string) {
     this.error.set('');
-    this.http.patch(`/api/tasks/${task.id}`, { title }).subscribe({ next: () => this.load(), error: this.fail });
+    this.api.update(task.id, { title }).subscribe({ next: () => this.load(), error: this.fail });
   }
   remove(task: Task) {
     if (!confirm(`Delete task "${task.title}"?`)) return;
     this.error.set('');
-    this.http.delete(`/api/tasks/${task.id}`).subscribe({ next: () => this.load(), error: this.fail });
+    this.api.delete(task.id).subscribe({ next: () => this.load(), error: this.fail });
   }
   drop(status: string) {
     if (this.dragged) this.move(this.dragged, status);
@@ -145,7 +151,7 @@ export class Board {
     if (task.status === status) return;
     this.error.set('');
     // The API decides who may move a task; reload either way so the board stays true.
-    this.http.patch(`/api/tasks/${task.id}`, { status }).subscribe({
+    this.api.update(task.id, { status }).subscribe({
       next: () => this.load(),
       error: (e: HttpErrorResponse) => { this.fail(e); this.load(); },
     });

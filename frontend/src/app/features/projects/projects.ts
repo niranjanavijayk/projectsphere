@@ -6,14 +6,19 @@ import { RouterLink } from '@angular/router';
 import { Page, Project } from '../../core/api.models';
 import { AuthStore } from '../../core/auth.store';
 import { errorMessage } from '../../core/error-message';
+import { Query, ProjectService } from '../../core/services/api.services';
+import { ListBar } from '../../shared/list-bar';
+import { HasRoleDirective } from '../../shared/directives';
+import { StatusLabelPipe } from '../../shared/pipes';
 
 @Component({
   selector: 'app-projects',
-  imports: [ReactiveFormsModule, RouterLink, DatePipe],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, ListBar, HasRoleDirective, StatusLabelPipe],
   template: `
     <h1>Projects</h1>
-    <input type="search" placeholder="Search projects" #q (input)="load(q.value)" />
-    @if (canCreate) {
+    <app-list-bar [sorts]="['name', 'status', 'start_date', 'end_date', 'created_at']" filterKey="status"
+      [filterOptions]="statuses" [total]="total()" (changed)="query = $event; load()" />
+    <ng-container *appHasRole="['org_admin', 'project_manager']">
       <button class="new" (click)="d.showModal()">+ New project</button>
     <dialog #d aria-label="New project">
     <h2>New project</h2>
@@ -35,7 +40,7 @@ import { errorMessage } from '../../core/error-message';
         <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
     </dialog>
-    }
+    </ng-container>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <dialog #e aria-label="Edit project">
       @if (editing(); as p) {
@@ -69,7 +74,7 @@ import { errorMessage } from '../../core/error-message';
           @if (p.start_date || p.end_date) {
             <p>{{ (p.start_date | date: 'mediumDate' : 'UTC') ?? 'No start' }} to {{ (p.end_date | date: 'mediumDate' : 'UTC') ?? 'no end' }}</p>
           }
-          <span class="tag">{{ p.status }}</span> <span class="tag">{{ p.priority }}</span>
+          <span class="tag">{{ p.status | statusLabel }}</span> <span class="tag">{{ p.priority | statusLabel }}</span>
           @if (canCreate) {
             <p class="actions">
               <button type="button" class="ghost" (click)="editing.set(p); e.showModal()">Edit</button>
@@ -84,6 +89,9 @@ import { errorMessage } from '../../core/error-message';
 export class Projects {
   private http = inject(HttpClient);
   canCreate = inject(AuthStore).role() !== 'team_member';
+  private api = inject(ProjectService);
+  query: Query = {};
+  total = signal(0);
   isAdmin = inject(AuthStore).role() === 'org_admin';
   managers = signal<{ id: number; name: string; role: string }[]>([]);
   projects = signal<Project[]>([]);
@@ -92,7 +100,6 @@ export class Projects {
   form = inject(FormBuilder).nonNullable.group({ name: ['', Validators.required], description: '', priority: 'medium', start: '', end: '', manager: '' });
 
   constructor() {
-    this.load();
     if (this.isAdmin) {
       this.http.get<Page<{ id: number; name: string; role: string }>>('/api/users', { params: { page_size: 100 } })
         .subscribe((r) => this.managers.set(r.data.filter((u) => u.role === 'project_manager')));
@@ -100,9 +107,9 @@ export class Projects {
   }
   private toTime = (day: string) => (day ? `${day}T00:00:00Z` : undefined);
 
-  load(q = '') {
-    this.http.get<Page<Project>>('/api/projects', { params: { q, page_size: 100 } }).subscribe({
-      next: (r) => { this.projects.set(r.data); this.loading.set(false); },
+  load() {
+    this.api.list(this.query).subscribe({
+      next: (r) => { this.projects.set(r.data); this.total.set(r.total); this.loading.set(false); },
       error: (e: HttpErrorResponse) => { this.error.set(errorMessage(e)); this.loading.set(false); },
     });
   }
@@ -111,18 +118,18 @@ export class Projects {
   save(id: number, fields: object, start: string, end: string) {
     const body = { ...fields, start_date: this.toTime(start), end_date: this.toTime(end), clear_start_date: !start, clear_end_date: !end };
     this.error.set('');
-    this.http.patch(`/api/projects/${id}`, body).subscribe({ next: () => this.load(), error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)) });
+    this.api.update(id, body).subscribe({ next: () => this.load(), error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)) });
   }
   remove(p: Project) {
     if (!confirm(`Delete project "${p.name}"?`)) return;
     this.error.set('');
-    this.http.delete(`/api/projects/${p.id}`).subscribe({ next: () => this.load(), error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)) });
+    this.api.delete(p.id).subscribe({ next: () => this.load(), error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)) });
   }
   create() {
     this.error.set('');
     const { start, end, manager, ...rest } = this.form.getRawValue();
     const body = { ...rest, start_date: this.toTime(start), end_date: this.toTime(end), manager_id: manager ? +manager : undefined };
-    this.http.post('/api/projects', body).subscribe({
+    this.api.create(body).subscribe({
       next: () => { this.form.reset(); this.load(); },
       error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)),
     });

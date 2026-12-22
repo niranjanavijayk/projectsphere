@@ -1,20 +1,21 @@
-import { DatePipe, DecimalPipe } from '@angular/common';
+import { DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Page } from '../../core/api.models';
 import { errorMessage } from '../../core/error-message';
+import { TimeAgoPipe } from '../../shared/pipes';
 
 interface Comment { id: number; author_name: string; body: string; created_at: string; }
 interface Attachment { id: number; original_name: string; size_bytes: number; uploaded_by_name: string; }
 
 @Component({
   selector: 'app-task-detail',
-  imports: [DatePipe, DecimalPipe],
+  imports: [DecimalPipe, TimeAgoPipe],
   template: `
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <h3>Comments</h3>
     @for (c of comments(); track c.id) {
-      <p><strong>{{ c.author_name }}</strong> <small>{{ c.created_at | date: 'short' }}</small><br />{{ c.body }}<br /><button type="button" class="ghost" (click)="remove('comments', c.id)">Delete comment</button></p>
+      <p><strong>{{ c.author_name }}</strong> <small>{{ c.created_at | timeAgo }}</small><br />{{ c.body }}<br /><button type="button" class="ghost" (click)="remove('comments', c.id)">Delete comment</button></p>
     } @empty { <p>No comments yet.</p> }
     <input #text aria-label="New comment" placeholder="Write a comment" maxlength="5000" />
     <button type="button" (click)="send(text)">Post comment</button>

@@ -71,16 +71,33 @@ func (r *TenantRepository) CreateWithOrgAdmin(ctx context.Context, input CreateT
 	return tenant, nil
 }
 
-func (r *TenantRepository) List(ctx context.Context, limit, offset int) ([]*ent.Tenant, int, error) {
-	count, err := r.client.Tenant.Query().Count(ctx)
+// TenantFilter narrows and orders the organization list.
+type TenantFilter struct {
+	Search, Status, Sort string
+	Desc                 bool
+}
+
+func (r *TenantRepository) List(ctx context.Context, limit, offset int, f TenantFilter) ([]*ent.Tenant, int, error) {
+	query := r.client.Tenant.Query()
+	if f.Search != "" {
+		query = query.Where(enttenant.Or(enttenant.NameContainsFold(f.Search), enttenant.CodeContainsFold(f.Search)))
+	}
+	if f.Status == "active" || f.Status == "inactive" {
+		query = query.Where(enttenant.StatusEQ(enttenant.Status(f.Status)))
+	}
+	count, err := query.Clone().Count(ctx)
 	if err != nil {
 		return nil, 0, err
 	}
-	tenants, err := r.client.Tenant.Query().
-		Order(ent.Asc(enttenant.FieldName)).
-		Limit(limit).
-		Offset(offset).
-		All(ctx)
+	field := enttenant.FieldName
+	if f.Sort == "created_at" {
+		field = enttenant.FieldCreatedAt
+	}
+	order := ent.Asc(field)
+	if f.Desc {
+		order = ent.Desc(field)
+	}
+	tenants, err := query.Order(order).Limit(limit).Offset(offset).All(ctx)
 	return tenants, count, err
 }
 
