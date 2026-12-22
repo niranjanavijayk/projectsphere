@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
@@ -10,6 +11,7 @@ interface Attachment { id: number; original_name: string; size_bytes: number; up
 
 @Component({
   selector: 'app-task-detail',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DecimalPipe, TimeAgoPipe],
   template: `
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }

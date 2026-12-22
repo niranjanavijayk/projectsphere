@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, DestroyRef, OnInit, computed, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
@@ -7,6 +8,7 @@ import { StatusLabelPipe } from './pipes';
 /** Search, filter, sort and paging controls shared by the list screens. */
 @Component({
   selector: 'app-list-bar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [StatusLabelPipe],
   template: `
     <div class="row">

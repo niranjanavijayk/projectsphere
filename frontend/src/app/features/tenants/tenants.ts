@@ -1,3 +1,5 @@
+import { ChangeDetectionStrategy } from '@angular/core';
+import { EmptyState, StatusBadge } from '../../shared/ui';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -12,7 +14,8 @@ const FIELDS = [
 
 @Component({
   selector: 'app-tenants',
-  imports: [ReactiveFormsModule, ListBar],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [EmptyState, StatusBadge, ReactiveFormsModule, ListBar],
   template: `
     <h1>Organizations</h1>
     <button class="new" (click)="d.showModal()">+ Add organization</button>
@@ -32,10 +35,10 @@ const FIELDS = [
     <table>
       @for (t of tenants(); track t.id) {
         <tr>
-          <td>{{ t.name }}</td><td>{{ t.code }}</td><td>{{ t.status }}</td>
+          <td>{{ t.name }}</td><td>{{ t.code }}</td><td><app-status-badge [status]="t.status" /></td>
           <td><button (click)="toggle(t)">{{ t.status === 'active' ? 'Deactivate' : 'Activate' }}</button></td>
         </tr>
-      } @empty { <tr><td>No organizations yet.</td></tr> }
+      } @empty { <tr><td><app-empty-state message="No organizations match." /></td></tr> }
     </table>
   `,
 })

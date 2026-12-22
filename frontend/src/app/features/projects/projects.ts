@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
@@ -13,6 +14,7 @@ import { StatusLabelPipe } from '../../shared/pipes';
 
 @Component({
   selector: 'app-projects',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, RouterLink, DatePipe, ListBar, HasRoleDirective, StatusLabelPipe],
   template: `
     <h1>Projects</h1>

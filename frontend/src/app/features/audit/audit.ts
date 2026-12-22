@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
@@ -8,6 +9,7 @@ interface Entry { id: number; actor_id?: number; action: string; entity_type: st
 
 @Component({
   selector: 'app-audit',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe],
   template: `
     <h1>Audit log</h1>

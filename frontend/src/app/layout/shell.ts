@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ROLE_LABELS, Role } from '../core/auth.models';
@@ -12,12 +13,14 @@ const NAV: { label: string; path: string; roles: Role[] }[] = [
   { label: 'Projects', path: '/projects', roles: ['org_admin', 'project_manager', 'team_member'] },
   { label: 'Task board', path: '/tasks', roles: ['org_admin', 'project_manager', 'team_member'] },
   { label: 'People', path: '/users', roles: ['org_admin'] },
+  { label: 'Company profile', path: '/organization', roles: ['org_admin'] },
   { label: 'Audit log', path: '/audit', roles: ['org_admin'] },
   { label: 'Organizations', path: '/organizations', roles: ['super_admin'] },
 ];
 
 @Component({
   selector: 'app-shell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Bell, RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <header>

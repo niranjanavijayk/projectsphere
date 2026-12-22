@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { AutofocusDirective } from '../../shared/directives';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
@@ -9,6 +10,7 @@ import { errorMessage } from '../../core/error-message';
 
 @Component({
   selector: 'app-login',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AutofocusDirective, ReactiveFormsModule],
   template: `
     <main class="login">

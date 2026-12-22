@@ -1,3 +1,5 @@
+import { ChangeDetectionStrategy } from '@angular/core';
+import { EmptyState } from '../../shared/ui';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,7 +12,8 @@ import { StatusLabelPipe } from '../../shared/pipes';
 
 @Component({
   selector: 'app-users',
-  imports: [ReactiveFormsModule, ListBar, StatusLabelPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [EmptyState, ReactiveFormsModule, ListBar, StatusLabelPipe],
   template: `
     <h1>People</h1>
     <button class="new" (click)="d.showModal()">+ Add person</button>
@@ -46,7 +49,7 @@ import { StatusLabelPipe } from '../../shared/pipes';
             }
           </td>
         </tr>
-      } @empty { <tr><td>No people to show.</td></tr> }
+      } @empty { <tr><td><app-empty-state message="No people match." /></td></tr> }
     </table>
   `,
 })

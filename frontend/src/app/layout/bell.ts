@@ -1,9 +1,11 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { Note, Page } from '../core/api.models';
 
 @Component({
   selector: 'app-bell',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button (click)="toggle()">🔔 Notifications @if (unread()) { <b>({{ unread() }})</b> }</button>
     @if (open()) {

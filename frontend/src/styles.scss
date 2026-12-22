@@ -78,3 +78,25 @@ dialog .row input { width: 100%; }
   .notes { left: 10px; right: 10px; width: auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+app-card { display: block; max-width: 520px; }
+app-card .panel { width: 100%; }
+
+/* Readability */
+app-shell main { background: #0c0c0d; }
+app-shell header, app-shell nav a, .stats dt, .stats p { color: #d6d6dc; }
+.bar { color: #f2f2f4; }
+meter, meter::-webkit-meter-bar { background: #34343a; }
+
+/* Tidy lists and controls */
+button { background: #e4e4e8; }
+.ghost, app-shell header button { background: transparent; }
+.row { align-items: center; }
+.row > input, .row > select, .row > button, td button, td select { height: 42px; padding-top: 0; padding-bottom: 0; }
+table { display: table; overflow: hidden; border-spacing: 0; }
+tbody { display: table-row-group; }
+td { vertical-align: middle; }
+td button, td select { margin-right: 10px; vertical-align: middle; font-size: .9rem; }
+td select { width: 190px; }
+td button { min-width: 112px; color: #f2f2f4; background: transparent; border: 1px solid #55555c; }
+@media (max-width: 900px) { table { display: block; overflow-x: auto; } }

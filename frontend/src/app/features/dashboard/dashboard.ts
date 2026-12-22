@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { AuthStore } from '../../core/auth.store';
@@ -10,6 +11,7 @@ interface Stat {
 
 @Component({
   selector: 'app-dashboard',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h1>{{ isPlatform ? 'Platform overview' : 'Dashboard' }}</h1>
     @if (error()) {
