@@ -81,9 +81,12 @@ func NewRouter(d Deps) *gin.Engine {
 
 	authMW := middleware.Auth(d.JWTSecret, d.Client)
 
+	_ = router.SetTrustedProxies([]string{"172.16.0.0/12"}) // the nginx container
+	router.Use(middleware.Security())
+
 	// ---- public / any logged-in user ----
 	authGroup := router.Group("/auth")
-	authGroup.POST("/login", authHandler.Login)
+	authGroup.POST("/login", middleware.LoginLimit(), authHandler.Login)
 	authGroup.GET("/me", authMW, authHandler.Me)
 	authGroup.POST("/logout", authMW, func(c *gin.Context) {
 		c.Status(204)

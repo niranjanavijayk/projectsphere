@@ -44,6 +44,13 @@ import { TaskDetail } from './task-detail';
     <dialog #detail aria-label="Task details" (close)="selected.set(undefined)">
       @if (selected(); as task) {
         <h2>{{ task.title }}</h2>
+        @if (canManage) {
+          <p class="row">
+            <input #title aria-label="Title" [value]="task.title" />
+            <button type="button" (click)="rename(task, title.value); detail.close()">Save title</button>
+            <button type="button" class="ghost" (click)="remove(task); detail.close()">Delete task</button>
+          </p>
+        }
         <app-task-detail [taskId]="task.id" />
         <button type="button" class="ghost" (click)="detail.close()">Close</button>
       }
@@ -120,6 +127,15 @@ export class Board {
       next: () => { this.form.reset(); this.load(); },
       error: this.fail,
     });
+  }
+  rename(task: Task, title: string) {
+    this.error.set('');
+    this.http.patch(`/api/tasks/${task.id}`, { title }).subscribe({ next: () => this.load(), error: this.fail });
+  }
+  remove(task: Task) {
+    if (!confirm(`Delete task "${task.title}"?`)) return;
+    this.error.set('');
+    this.http.delete(`/api/tasks/${task.id}`).subscribe({ next: () => this.load(), error: this.fail });
   }
   drop(status: string) {
     if (this.dragged) this.move(this.dragged, status);

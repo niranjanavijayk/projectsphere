@@ -14,7 +14,7 @@ interface Attachment { id: number; original_name: string; size_bytes: number; up
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <h3>Comments</h3>
     @for (c of comments(); track c.id) {
-      <p><strong>{{ c.author_name }}</strong> <small>{{ c.created_at | date: 'short' }}</small><br />{{ c.body }}</p>
+      <p><strong>{{ c.author_name }}</strong> <small>{{ c.created_at | date: 'short' }}</small><br />{{ c.body }}<br /><button type="button" class="ghost" (click)="remove('comments', c.id)">Delete comment</button></p>
     } @empty { <p>No comments yet.</p> }
     <input #text aria-label="New comment" placeholder="Write a comment" maxlength="5000" />
     <button type="button" (click)="send(text)">Post comment</button>
@@ -22,7 +22,8 @@ interface Attachment { id: number; original_name: string; size_bytes: number; up
     <h3>Files</h3>
     @for (a of files(); track a.id) {
       <p><button type="button" class="ghost" (click)="download(a)">{{ a.original_name }}</button>
-        <small>{{ a.size_bytes / 1024 | number: '1.0-0' }} KB, {{ a.uploaded_by_name }}</small></p>
+        <small>{{ a.size_bytes / 1024 | number: '1.0-0' }} KB, {{ a.uploaded_by_name }}</small>
+        <button type="button" class="ghost" (click)="remove('attachments', a.id)">Delete file</button></p>
     } @empty { <p>No files yet.</p> }
     <input type="file" aria-label="Upload a file (10 MB maximum)" (change)="upload($any($event.target))" />
   `,
@@ -63,6 +64,12 @@ export class TaskDetail implements OnInit {
     data.append('file', file);
     this.http.post(this.url('attachments'), data)
       .subscribe({ next: () => { field.value = ''; this.loadFiles(); }, error: this.fail });
+  }
+  remove(kind: 'comments' | 'attachments', id: number) {
+    if (!confirm('Delete this permanently?')) return;
+    this.error.set('');
+    this.http.delete(`/api/${kind}/${id}`)
+      .subscribe({ next: () => (kind === 'comments' ? this.loadComments() : this.loadFiles()), error: this.fail });
   }
   // Downloaded through HttpClient so the interceptor can add the token.
   download(a: Attachment) {

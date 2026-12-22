@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"strings"
 )
 
 // Config holds every setting the app needs.
@@ -45,6 +46,9 @@ func Load() (*Config, error) {
 		if value == "" {
 			return nil, fmt.Errorf("missing required environment variable %s", name)
 		}
+	}
+	if len(cfg.JWTSecret) < 12 || strings.HasPrefix(cfg.JWTSecret, "change_me") {
+		return nil, fmt.Errorf("JWT_SECRET must be your own value of at least 12 characters")
 	}
 	return cfg, nil
 }
