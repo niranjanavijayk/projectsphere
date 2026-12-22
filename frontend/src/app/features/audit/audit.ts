@@ -1,6 +1,7 @@
+import { DataService } from '../../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { Page } from '../../core/api.models';
 import { errorMessage } from '../../core/error-message';
@@ -27,7 +28,7 @@ interface Entry { id: number; actor_id?: number; action: string; entity_type: st
   `,
 })
 export class Audit {
-  private http = inject(HttpClient);
+  private data = inject(DataService);
   entries = signal<Entry[]>([]);
   page = signal(1);
   total = signal(0);
@@ -36,7 +37,7 @@ export class Audit {
 
   constructor() { this.load(1); }
   load(page: number) {
-    this.http.get<Page<Entry> & { total: number }>('/api/audit-logs', { params: { page, page_size: 20, sort: 'created_at', order: 'desc' } }).subscribe({
+    this.data.auditLog<Entry>({ page, page_size: 20, sort: 'created_at', order: 'desc' }).subscribe({
       next: (r) => { this.entries.set(r.data); this.total.set(r.total); this.page.set(page); this.loading.set(false); },
       error: (e: HttpErrorResponse) => { this.error.set(errorMessage(e)); this.loading.set(false); },
     });

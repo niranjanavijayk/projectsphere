@@ -1,5 +1,6 @@
+import { DataService } from '../../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { AuthStore } from '../../core/auth.store';
 import { errorMessage } from '../../core/error-message';
@@ -32,7 +33,7 @@ interface Stat {
   `,
 })
 export class Dashboard implements OnInit {
-  private http = inject(HttpClient);
+  private data = inject(DataService);
   isPlatform = inject(AuthStore).role() === 'super_admin';
   stats = signal<Stat[]>([]);
   bars = signal<{ label: string; value: number; max: number }[]>([]);
@@ -45,7 +46,7 @@ export class Dashboard implements OnInit {
   load() {
     this.error.set('');
     const url = this.isPlatform ? '/api/admin/dashboard' : '/api/dashboard';
-    this.http.get<any>(url).subscribe({
+    this.data.dashboard<any>(url).subscribe({
       next: (d) => {
         const chart = (kind: string, s?: { total: number; by_status: Record<string, number> }) =>
           Object.entries(s?.by_status ?? {}).map(([k, value]) => ({ label: `${kind} ${k.replace('_', ' ')}`, value, max: s!.total || 1 }));

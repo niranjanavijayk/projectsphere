@@ -1,10 +1,10 @@
+import { DataService } from '../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ROLE_LABELS, Role } from '../core/auth.models';
 import { AuthStore } from '../core/auth.store';
 import { Bell } from './bell';
-import { HttpClient } from '@angular/common/http';
 
 // Add one line here for each new page.
 const NAV: { label: string; path: string; roles: Role[] }[] = [
@@ -52,7 +52,7 @@ export class Shell {
     try { localStorage.setItem('theme', this.light ? 'light' : 'dark'); } catch { /* storage blocked */ }
   }
   auth = inject(AuthStore);
-  private http = inject(HttpClient);
+  private data = inject(DataService);
   private router = inject(Router);
   labels = ROLE_LABELS;
   links = computed(() => NAV.filter((item) => item.roles.includes(this.auth.role()!)));
@@ -62,6 +62,6 @@ export class Shell {
       this.auth.clear();
       this.router.navigateByUrl('/login');
     };
-    this.http.post('/api/auth/logout', {}).subscribe({ next: done, error: done });
+    this.data.logout().subscribe({ next: done, error: done });
   }
 }

@@ -1,5 +1,6 @@
+import { DataService } from '../../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -85,7 +86,7 @@ import { TaskDetail } from './task-detail';
   `,
 })
 export class Board {
-  private http = inject(HttpClient);
+  private data = inject(DataService);
   private role = inject(AuthStore).role();
   private api = inject(TaskService);
   query: Query = {};
@@ -104,7 +105,7 @@ export class Board {
   constructor() {
     if (this.projectId && this.canManage) {
       this.loadMembers();
-      this.http.get<Page<{ id: number; name: string }>>('/api/users?page_size=100').subscribe((r) => this.people.set(r.data));
+      this.data.people<{ id: number; name: string }>().subscribe((r) => this.people.set(r.data));
     }
   }
 
@@ -114,12 +115,12 @@ export class Board {
     this.api.list(this.projectId, this.query).subscribe({ next: (r) => { this.tasks.set(r.data); this.total.set(r.total); }, error: this.fail });
   }
   loadMembers() {
-    this.http.get<Member[] | Page<Member>>(`/api/projects/${this.projectId}/members`)
+    this.data.members(this.projectId!)
       .subscribe((r) => this.members.set(Array.isArray(r) ? r : r.data));
   }
   addMember(user_id: number) {
     this.error.set('');
-    this.http.post(`/api/projects/${this.projectId}/members`, { user_id }).subscribe({ next: () => this.loadMembers(), error: this.fail });
+    this.data.addMember(this.projectId!, user_id).subscribe({ next: () => this.loadMembers(), error: this.fail });
   }
   create() {
     this.error.set('');

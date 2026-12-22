@@ -1,6 +1,7 @@
+import { DataService } from '../../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -89,7 +90,7 @@ import { StatusLabelPipe } from '../../shared/pipes';
   `,
 })
 export class Projects {
-  private http = inject(HttpClient);
+  private data = inject(DataService);
   canCreate = inject(AuthStore).role() !== 'team_member';
   private api = inject(ProjectService);
   query: Query = {};
@@ -103,7 +104,7 @@ export class Projects {
 
   constructor() {
     if (this.isAdmin) {
-      this.http.get<Page<{ id: number; name: string; role: string }>>('/api/users', { params: { page_size: 100 } })
+      this.data.people<{ id: number; name: string; role: string }>()
         .subscribe((r) => this.managers.set(r.data.filter((u) => u.role === 'project_manager')));
     }
   }

@@ -1,6 +1,7 @@
+import { DataService } from '../../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, input, signal } from '@angular/core';
 import { Page } from '../../core/api.models';
 import { errorMessage } from '../../core/error-message';
@@ -32,7 +33,7 @@ interface Attachment { id: number; original_name: string; size_bytes: number; up
   `,
 })
 export class TaskDetail implements OnInit {
-  private http = inject(HttpClient);
+  private data = inject(DataService);
   taskId = input.required<number>();
   comments = signal<Comment[]>([]);
   files = signal<Attachment[]>([]);
@@ -45,18 +46,18 @@ export class TaskDetail implements OnInit {
     this.loadFiles();
   }
   loadComments() {
-    this.http.get<Page<Comment>>(this.url('comments'), { params: { page_size: 100 } })
+    this.data.taskItems<Comment>(this.taskId(), 'comments')
       .subscribe({ next: (r) => this.comments.set(r.data), error: this.fail });
   }
   loadFiles() {
-    this.http.get<Page<Attachment>>(this.url('attachments'), { params: { page_size: 100 } })
+    this.data.taskItems<Attachment>(this.taskId(), 'attachments')
       .subscribe({ next: (r) => this.files.set(r.data), error: this.fail });
   }
   send(field: HTMLInputElement) {
     const body = field.value.trim();
     if (!body) return;
     this.error.set('');
-    this.http.post(this.url('comments'), { body })
+    this.data.addTaskItem(this.taskId(), 'comments', { body })
       .subscribe({ next: () => { field.value = ''; this.loadComments(); }, error: this.fail });
   }
   upload(field: HTMLInputElement) {
@@ -65,18 +66,18 @@ export class TaskDetail implements OnInit {
     this.error.set('');
     const data = new FormData();
     data.append('file', file);
-    this.http.post(this.url('attachments'), data)
+    this.data.addTaskItem(this.taskId(), 'attachments', data)
       .subscribe({ next: () => { field.value = ''; this.loadFiles(); }, error: this.fail });
   }
   remove(kind: 'comments' | 'attachments', id: number) {
     if (!confirm('Delete this permanently?')) return;
     this.error.set('');
-    this.http.delete(`/api/${kind}/${id}`)
+    this.data.removeItem(kind, id)
       .subscribe({ next: () => (kind === 'comments' ? this.loadComments() : this.loadFiles()), error: this.fail });
   }
-  // Downloaded through HttpClient so the interceptor can add the token.
+  // Downloaded through the service so the interceptor can add the token.
   download(a: Attachment) {
-    this.http.get(`/api/attachments/${a.id}/download`, { responseType: 'blob' }).subscribe({
+    this.data.download(a.id).subscribe({
       next: (blob) => {
         const link = document.createElement('a');
         link.href = URL.createObjectURL(blob);

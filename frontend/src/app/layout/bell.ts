@@ -1,5 +1,5 @@
+import { DataService } from '../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { Note, Page } from '../core/api.models';
 
@@ -18,7 +18,7 @@ import { Note, Page } from '../core/api.models';
   `,
 })
 export class Bell implements OnDestroy {
-  private http = inject(HttpClient);
+  private data = inject(DataService);
   unread = signal(0);
   notes = signal<Note[]>([]);
   open = signal(false);
@@ -28,14 +28,14 @@ export class Bell implements OnDestroy {
   ngOnDestroy() { clearInterval(this.timer); }
 
   count() {
-    this.http.get<{ unread: number }>('/api/notifications/unread-count').subscribe((r) => this.unread.set(r.unread));
+    this.data.unreadCount().subscribe((r) => this.unread.set(r.unread));
   }
   toggle() {
     this.open.update((v) => !v);
-    if (this.open()) this.http.get<Page<Note>>('/api/notifications').subscribe((r) => this.notes.set(r.data));
+    if (this.open()) this.data.notifications().subscribe((r) => this.notes.set(r.data));
   }
   readAll() {
-    this.http.post('/api/notifications/read-all', {}).subscribe(() => {
+    this.data.readAll().subscribe(() => {
       this.unread.set(0);
       this.notes.update((list) => list.map((n) => ({ ...n, is_read: true })));
     });
