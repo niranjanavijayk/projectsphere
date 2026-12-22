@@ -1,0 +1,39 @@
+@use 'palette' as *;
+$ease: cubic-bezier(.2, .8, .2, 1);
+
+.hero .hero__content { width: fit-content; }
+.nav .nav__link { padding: 8px 16px; border-radius: 99px; transition: background .25s, color .25s; &:hover { background: $glow; } }
+.button { position: relative; overflow: hidden; transition: transform .35s $ease, box-shadow .35s, background-position .6s; }
+.button::after {
+  content: ''; position: absolute; inset: 0; translate: -110% 0; transition: translate .7s $ease;
+  background: linear-gradient(110deg, transparent 35%, rgba(#fff, .5), transparent 65%);
+}
+.button:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(#fff, .14); &::after { translate: 110% 0; } }
+
+.line {
+  display: block; width: fit-content; color: transparent; transition: background-position .9s $ease;
+  background: linear-gradient(110deg, $white 40%, #fff 46%, #8c8b91 52%, $white 60%) 100% / 300%;
+  -webkit-background-clip: text; background-clip: text;
+  &:hover { background-position: 0; }
+}
+strong.line { background-image: linear-gradient(110deg, $silver-text 40%, #fff 46%, #8c8b91 52%, $silver-text 60%); }
+
+// A highlight travels round the ring; the chrome colours underneath never change.
+.ring { border-radius: 50%; }
+.ring::before, .ring::after {
+  content: ''; position: absolute; z-index: 1; border-radius: 50%; opacity: 0; transition: opacity .5s;
+  background: conic-gradient(#0000 0 55%, #fff 74%, #0000 90%); mix-blend-mode: overlay;
+  animation: sweep 3.5s linear infinite paused;
+}
+.ring::before { inset: 9.7%; mask: radial-gradient(closest-side, #0000 calc(100% - 8px), #000 calc(100% - 7px)); }
+.ring::after { inset: 15.3%; mask: radial-gradient(closest-side, #0000 73.4%, #000 73.8%); }
+.ring:hover::before, .ring:hover::after { opacity: 1; animation-play-state: running; }
+@keyframes sweep { to { rotate: 1turn; } }
+
+.dashboard { transition: translate .4s $ease, box-shadow .4s, opacity .7s; &.is-visible:hover { translate: 0 -4px; box-shadow: 0 24px 60px rgba(#000, .6); } }
+.dashboard__stat:hover { filter: drop-shadow(0 0 16px rgba(#fff, .2)); }
+.features .features__item {
+  padding: 24px 18px 22px; border-radius: 0 0 16px 16px; transition: translate .4s $ease, opacity .7s, border-color .3s, background-color .3s;
+  &.is-visible:hover, &:focus-visible { translate: 0 -6px; background-color: $surface; }
+}
+.roles__tab { transition: translate .25s, border-color .25s; &:hover { translate: 0 -2px; border-color: $white; } }

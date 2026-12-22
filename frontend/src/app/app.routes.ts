@@ -8,7 +8,7 @@ export const routes: Routes = [
   {
     path: '',
     pathMatch: 'full',
-    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+    loadComponent: () => import('./features/landing-chrome/landing.component').then((m) => m.LandingComponent),
   },
   {
     path: '',

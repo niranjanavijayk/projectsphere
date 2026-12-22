@@ -1,0 +1,51 @@
+<div class="landing">
+  <nav class="nav">
+    <button class="nav__brand" data-top>ProjectSphere</button>
+    <span class="nav__links"><button class="nav__link" data-go="features">Features</button><button class="nav__link" data-go="roles">Roles</button></span>
+    <a class="button button--outline" routerLink="/login">Sign in</a>
+  </nav>
+
+  <header class="hero">
+    <div class="hero__content">
+      <h1 class="hero__title">One platform,<br>every team<br><strong>on track</strong></h1>
+      <p class="hero__text">Plan projects, assign tasks and follow progress in a private workspace for each organization.</p>
+      <a class="button button--chrome" routerLink="/login">Sign in to ProjectSphere</a><p class="hero__note"><small>Accounts are created by an administrator.</small></p>
+    </div>
+    <div class="ring" tabindex="0" role="button" aria-label="Send a light pulse through the ring"><i class="ring__layer ring__layer--disc"></i><i class="ring__layer ring__layer--line"></i><i class="ring__layer ring__layer--band"></i></div>
+  </header>
+
+  <section class="dashboard js-tilt js-reveal">
+    <aside class="dashboard__sidebar"><b class="dashboard__brand">ProjectSphere</b><button class="dashboard__item dashboard__item--active" data-tab="dashboard" aria-pressed="true">Dashboard</button><button class="dashboard__item" data-tab="projects" aria-pressed="false">Projects</button><button class="dashboard__item" data-tab="tasks" aria-pressed="false">Tasks</button></aside>
+    <div class="dashboard__main">
+      <ul class="dashboard__stats">
+        <li class="dashboard__stat" data-group="projects"><em class="dashboard__number" data-count="12">12</em>Projects</li>
+        <li class="dashboard__stat" data-group="tasks"><em class="dashboard__number" data-count="34">34</em>Open tasks</li>
+        <li class="dashboard__stat" data-group="tasks"><em class="dashboard__number" data-count="2">2</em>Overdue</li>
+      </ul>
+      <small>Organization workspace, example figures</small>
+    </div>
+  </section>
+
+  <section id="features" class="features">
+    <article class="features__item js-reveal js-glow"><h3>Plan projects</h3><p>Set dates and priorities, name a manager and add the team.</p></article>
+    <article class="features__item js-reveal js-glow"><h3>Assign tasks</h3><p>Give every task a clear owner and due date.</p></article>
+    <article class="features__item js-reveal js-glow"><h3>Follow progress</h3><p>See open and overdue work at a glance.</p></article>
+    <article class="features__item js-reveal js-glow"><h3>Collaborate</h3><p>Keep comments and files with their task.</p></article>
+    <article class="features__item js-reveal js-glow"><h3>Stay informed</h3><p>Get notified of comments on your tasks.</p></article>
+    <article class="features__item js-reveal js-glow"><h3>Stay in control</h3><p>Separate records for each organization, with audit history.</p></article>
+  </section>
+
+  <section id="roles" class="roles js-reveal">
+    <h2>Who uses ProjectSphere</h2>
+    <input class="roles__input" type="radio" name="role" id="role-1" checked><label class="roles__tab" for="role-1">Super Admin</label>
+    <input class="roles__input" type="radio" name="role" id="role-2"><label class="roles__tab" for="role-2">Organization Admin</label>
+    <input class="roles__input" type="radio" name="role" id="role-3"><label class="roles__tab" for="role-3">Project Manager</label>
+    <input class="roles__input" type="radio" name="role" id="role-4"><label class="roles__tab" for="role-4">Team Member</label>
+    <p class="roles__text roles__text--1">Registers organizations, activates or deactivates them and monitors platform activity. Has no automatic access to their projects, tasks or files.</p>
+    <p class="roles__text roles__text--2">Manages the organization’s users and their roles, and reviews the audit history.</p>
+    <p class="roles__text roles__text--3">Creates projects, adds members, assigns tasks and monitors progress.</p>
+    <p class="roles__text roles__text--4">Sees assigned tasks, updates their status, comments and uploads deliverables.</p>
+  </section>
+
+  <footer class="footer">ProjectSphere · Team and resource management</footer>
+</div>
