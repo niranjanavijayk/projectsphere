@@ -1,0 +1,238 @@
+openapi: 3.0.3
+info: { title: ProjectSphere API, version: "1.0" }
+servers: [{ url: . }]
+components:
+  securitySchemes: { bearer: { type: http, scheme: bearer, bearerFormat: JWT } }
+security: [{ bearer: [] }]
+paths:
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: POST /auth/login
+      security: []
+      requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string }, password: { type: string } } } } } }
+      responses: { default: { description: JSON result or an error with code and message } }
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: GET /auth/me
+      responses: { default: { description: JSON result or an error with code and message } }
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: POST /auth/logout
+      responses: { default: { description: JSON result or an error with code and message } }
+  /admin/tenants:
+    get:
+      tags: [admin]
+      summary: GET /admin/tenants
+      responses: { default: { description: JSON result or an error with code and message } }
+    post:
+      tags: [admin]
+      summary: POST /admin/tenants
+      responses: { default: { description: JSON result or an error with code and message } }
+  /admin/tenants/{id}/status:
+    patch:
+      tags: [admin]
+      summary: PATCH /admin/tenants/id/status
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /admin/activity:
+    get:
+      tags: [admin]
+      summary: GET /admin/activity
+      responses: { default: { description: JSON result or an error with code and message } }
+  /admin/dashboard:
+    get:
+      tags: [admin]
+      summary: GET /admin/dashboard
+      responses: { default: { description: JSON result or an error with code and message } }
+  /organization:
+    get:
+      tags: [organization]
+      summary: GET /organization
+      responses: { default: { description: JSON result or an error with code and message } }
+    patch:
+      tags: [organization]
+      summary: PATCH /organization
+      requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, contact_name: { type: string }, contact_email: { type: string } } } } } }
+      responses: { default: { description: JSON result or an error with code and message } }
+  /users:
+    get:
+      tags: [users]
+      summary: GET /users
+      responses: { default: { description: JSON result or an error with code and message } }
+    post:
+      tags: [users]
+      summary: POST /users
+      requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, email: { type: string }, password: { type: string }, role: { type: string } } } } } }
+      responses: { default: { description: JSON result or an error with code and message } }
+  /users/{id}:
+    get:
+      tags: [users]
+      summary: GET /users/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    patch:
+      tags: [users]
+      summary: PATCH /users/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /projects:
+    get:
+      tags: [projects]
+      summary: GET /projects
+      responses: { default: { description: JSON result or an error with code and message } }
+    post:
+      tags: [projects]
+      summary: POST /projects
+      requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, description: { type: string }, priority: { type: string }, start_date: { type: string }, end_date: { type: string }, manager_id: { type: integer } } } } } }
+      responses: { default: { description: JSON result or an error with code and message } }
+  /projects/{id}:
+    get:
+      tags: [projects]
+      summary: GET /projects/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    patch:
+      tags: [projects]
+      summary: PATCH /projects/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    delete:
+      tags: [projects]
+      summary: DELETE /projects/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /projects/{id}/members:
+    get:
+      tags: [projects]
+      summary: GET /projects/id/members
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    post:
+      tags: [projects]
+      summary: POST /projects/id/members
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /projects/{id}/members/{user_id}:
+    delete:
+      tags: [projects]
+      summary: DELETE /projects/id/members/user_id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }, { name: user_id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /projects/{id}/tasks:
+    get:
+      tags: [projects]
+      summary: GET /projects/id/tasks
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    post:
+      tags: [projects]
+      summary: POST /projects/id/tasks
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /tasks:
+    get:
+      tags: [tasks]
+      summary: GET /tasks
+      responses: { default: { description: JSON result or an error with code and message } }
+  /tasks/{id}:
+    get:
+      tags: [tasks]
+      summary: GET /tasks/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    patch:
+      tags: [tasks]
+      summary: PATCH /tasks/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    delete:
+      tags: [tasks]
+      summary: DELETE /tasks/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /my/tasks:
+    get:
+      tags: [my]
+      summary: GET /my/tasks
+      responses: { default: { description: JSON result or an error with code and message } }
+  /tasks/{id}/comments:
+    get:
+      tags: [tasks]
+      summary: GET /tasks/id/comments
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    post:
+      tags: [tasks]
+      summary: POST /tasks/id/comments
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { body: { type: string } } } } } }
+      responses: { default: { description: JSON result or an error with code and message } }
+  /comments/{id}:
+    delete:
+      tags: [comments]
+      summary: DELETE /comments/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /tasks/{id}/attachments:
+    get:
+      tags: [tasks]
+      summary: GET /tasks/id/attachments
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+    post:
+      tags: [tasks]
+      summary: POST /tasks/id/attachments
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /attachments/{id}/download:
+    get:
+      tags: [attachments]
+      summary: GET /attachments/id/download
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /attachments/{id}:
+    delete:
+      tags: [attachments]
+      summary: DELETE /attachments/id
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /notifications:
+    get:
+      tags: [notifications]
+      summary: GET /notifications
+      responses: { default: { description: JSON result or an error with code and message } }
+  /notifications/unread-count:
+    get:
+      tags: [notifications]
+      summary: GET /notifications/unread-count
+      responses: { default: { description: JSON result or an error with code and message } }
+  /notifications/read-all:
+    post:
+      tags: [notifications]
+      summary: POST /notifications/read-all
+      responses: { default: { description: JSON result or an error with code and message } }
+  /notifications/{id}/read:
+    patch:
+      tags: [notifications]
+      summary: PATCH /notifications/id/read
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      responses: { default: { description: JSON result or an error with code and message } }
+  /audit-logs:
+    get:
+      tags: [audit-logs]
+      summary: GET /audit-logs
+      responses: { default: { description: JSON result or an error with code and message } }
+  /dashboard:
+    get:
+      tags: [dashboard]
+      summary: GET /dashboard
+      responses: { default: { description: JSON result or an error with code and message } }
+  /health:
+    get:
+      tags: [health]
+      summary: GET /health
+      security: []
+      responses: { default: { description: JSON result or an error with code and message } }

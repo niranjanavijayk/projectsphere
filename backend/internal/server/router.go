@@ -83,6 +83,7 @@ func NewRouter(d Deps) *gin.Engine {
 
 	_ = router.SetTrustedProxies([]string{"172.16.0.0/12"}) // the nginx container
 	router.Use(middleware.Security())
+	registerDocs(router)
 
 	// ---- public / any logged-in user ----
 	authGroup := router.Group("/auth")

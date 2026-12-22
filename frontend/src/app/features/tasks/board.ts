@@ -8,13 +8,12 @@ import { AuthStore } from '../../core/auth.store';
 import { errorMessage } from '../../core/error-message';
 import { Query, TaskService } from '../../core/services/api.services';
 import { ListBar } from '../../shared/list-bar';
-import { StatusLabelPipe } from '../../shared/pipes';
 import { TaskDetail } from './task-detail';
 
 @Component({
   selector: 'app-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TaskDetail, ListBar, StatusLabelPipe],
+  imports: [ReactiveFormsModule, TaskDetail, ListBar],
   template: `
     <h1>Task board</h1>
     @if (projectId && canManage) {
