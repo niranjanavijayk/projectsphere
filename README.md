@@ -137,6 +137,32 @@ Database tests need PostgreSQL running. Frontend coverage is currently small, an
 
 Full notes are in the [decision log](docs/DECISIONS.md).
 
+## Software development life cycle
+The project followed an **iterative and incremental** model: each iteration added a working slice, committed with a Conventional Commit message.
+
+```mermaid
+flowchart LR
+  A[Requirements] --> B[Design] --> C[Build] --> D[Test] --> E[Deploy] --> F[Maintain]
+  F -. next iteration .-> A
+```
+
+| Stage | Work done | Output |
+|---|---|---|
+| Requirements | Identified four roles, tenant isolation and the mandatory stack | Features and Roles sections |
+| Design | Chose the layers, tenancy model and data model | [Decision log](docs/DECISIONS.md), [ER diagram](docs/ER_DIAGRAM.md) |
+| Build | Backend first, then the Angular application | Source code and commit history |
+| Test | API, isolation and unit tests, then automated in CI | Testing section |
+| Deploy | Containerised for local deployment | Dockerfiles, Compose file, CI workflow |
+| Maintain | Recorded known gaps for later iterations | Scaling path and remaining risks |
+
+### Iterations (December 2026)
+| Date | Iteration | Delivered |
+|---|---|---|
+| 18 | Setup | Repository, API skeleton, PostgreSQL, configuration |
+| 19 | Core backend | Schema, sign-in, roles, tenants, people, projects, tasks, comments, notifications, audit log |
+| 21 | Files and figures | Attachments, dashboard statistics, landing page polish |
+| 22 | Frontend and delivery | Angular screens, theme, Docker, CI, edit and delete, security headers, documentation |
+
 ## Screenshots
 ### Super Admin sign-in
 ![Super Admin sign-in](docs/screenshots/C04_login_super_admin.png)
