@@ -12,6 +12,7 @@ import (
 	_ "github.com/lib/pq" // registers the "postgres" driver
 
 	"projectsphere/ent"
+	"projectsphere/migrations"
 )
 
 // Store wraps the Ent client and the raw connection pool.
@@ -46,9 +47,9 @@ func (s *Store) Ping(ctx context.Context) error {
 	return s.db.PingContext(ctx)
 }
 
-// Migrate creates or updates tables from the Ent schema (development use).
+// Migrate applies the versioned SQL files that have not run on this database.
 func (s *Store) Migrate(ctx context.Context) error {
-	return s.Client.Schema.Create(ctx)
+	return migrations.Apply(ctx, s.db)
 }
 
 // Close releases the connection pool.

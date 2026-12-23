@@ -47,12 +47,10 @@ func main() {
 	}
 	defer store.Close()
 
-	// Development convenience: create/update tables automatically.
-	if cfg.AppEnv != "production" {
-		if err := store.Migrate(ctx); err != nil {
-			logg.Error("database migration failed", "error", err)
-			os.Exit(1)
-		}
+	// Bring the database up to date before serving requests.
+	if err := store.Migrate(ctx); err != nil {
+		logg.Error("database migration failed", "error", err)
+		os.Exit(1)
 	}
 
 	router := server.NewRouter(server.Deps{

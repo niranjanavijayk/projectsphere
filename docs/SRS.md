@@ -6,7 +6,7 @@ This document states the requirements of ProjectSphere, a web platform where sev
 ## 2. Scope
 In scope: sign-in, organization management, people, projects and members, a task board, comments, file attachments, in-app notifications, dashboards and an audit log.
 
-Not in the current version: platform settings, self-service password reset or change, email notifications, versioned database migrations and server-side rendering.
+Not in the current version: self-service password reset or change, email notifications and server-side rendering.
 
 ## 3. User roles and permissions
 | Role | Permissions |
@@ -78,6 +78,6 @@ A JSON REST API with bearer-token authentication. Errors return a code and a mes
 ## 10. Assumptions and constraints
 - Each user belongs to one organization; the Super Admin belongs to none.
 - The system runs as a single API instance: the sign-in limit is held in memory and files are on a local volume.
-- Tables are created automatically outside production; versioned migrations are not yet implemented.
+- The API applies versioned SQL migrations when it starts.
 - Signing out does not revoke an issued token before it expires.
 - Stronger new-password rules are enforced in the browser; the server requires 8 to 72 characters.

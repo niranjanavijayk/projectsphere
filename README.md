@@ -295,7 +295,7 @@ erDiagram
 - **Tenant isolation:** tenant-owned tables carry a `tenant_id` that queries filter on. Super Admin users have none.
 - **Audit history:** `audit_logs` has no foreign keys, so entries survive deletions.
 - **Indexes:** tasks are indexed by tenant with status, assignee and due date.
-- **Schema creation:** Ent creates and updates tables at startup outside production. An initial migration is in `backend/migrations`; applying migrations automatically is future work.
+- **Migrations:** the API applies the numbered SQL files in `backend/migrations` at startup and records each one in `schema_migrations`. A test fails if they differ from the Ent schema.
 
 ## Security
 | Threat | Protection |
@@ -437,7 +437,7 @@ flowchart LR
 ## Limitations and future work
 | Limitation | Planned improvement |
 |---|---|
-| Migrations are not applied automatically | Run versioned migration files at deployment |
+| Migrations only move forward | Add tested rollback files |
 | No self-service password reset by email | Email reset links and forced change of temporary passwords |
 | Tokens stay valid until they expire | Short-lived tokens with refresh and revocation |
 | Tenant filtering only in application code | PostgreSQL row-level security |

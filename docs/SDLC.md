@@ -49,7 +49,7 @@ Docker Compose runs three containers (database, API and nginx web server), with 
 4. Open http://localhost:4300.
 
 ## 8. Maintenance
-Planned improvements: versioned migrations, reusable table and dialog components, platform settings, shorter token lifetime with refresh tokens, object storage for files and a shared store for the sign-in limit.
+Planned improvements: shorter token lifetime with refresh tokens, object storage for files and a shared store for the sign-in limit.
 
 Server-side rendering is not planned: the screens behind sign-in are private and gain no search-engine benefit, while rendering them on a server would complicate token handling.
 
