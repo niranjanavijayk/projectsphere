@@ -130,6 +130,7 @@ See [all screenshots](docs/SCREENSHOTS.md).
 | Dashboards, search, filter, sort, paging | Done | |
 | REST API with Swagger and health check | Done | `/api/swagger`, `/api/health` |
 | Angular lazy routes, guards, interceptor, reactive forms, signals | Done | |
+| Platform settings | Done | Support email and a switch for new organization registration |
 | Reusable components | Done | Shared table, dialog, list bar, pipes and states |
 | Docker, Compose and CI | Done | GitHub Actions |
 
@@ -379,7 +380,7 @@ The pipeline builds and checks the application. It does not deploy it to a serve
 | Area | Routes |
 |---|---|
 | Sign-in | `/auth/login`, `/auth/me`, `/auth/logout` |
-| Platform | `/admin/tenants`, `/admin/dashboard`, `/admin/activity` |
+| Platform | `/admin/tenants`, `/admin/dashboard`, `/admin/activity`, `/admin/settings` |
 | People | `/users` |
 | Projects | `/projects`, `/projects/:id/members`, `/projects/:id/tasks` |
 | Tasks | `/tasks`, `/my/tasks`, `/tasks/:id/comments`, `/tasks/:id/attachments` |
@@ -442,7 +443,7 @@ flowchart LR
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
-| No platform settings or support access | Settings screen and audited, time-limited access |
+| No support access | Audited, time-limited access |
 
 ## Documentation
 - [Software Requirements Specification](docs/SRS.md)

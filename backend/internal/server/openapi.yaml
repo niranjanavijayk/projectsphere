@@ -47,6 +47,16 @@ paths:
       tags: [admin]
       summary: GET /admin/dashboard
       responses: { default: { description: JSON result or an error with code and message } }
+  /admin/settings:
+    get:
+      tags: [admin]
+      summary: GET /admin/settings
+      responses: { default: { description: JSON result or an error with code and message } }
+    put:
+      tags: [admin]
+      summary: PUT /admin/settings
+      requestBody: { content: { application/json: { schema: { type: object, properties: { support_email: { type: string }, allow_new_organizations: { type: boolean } } } } } }
+      responses: { default: { description: JSON result or an error with code and message } }
   /organization:
     get:
       tags: [organization]

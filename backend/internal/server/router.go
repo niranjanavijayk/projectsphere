@@ -68,7 +68,10 @@ func NewRouter(d Deps) *gin.Engine {
 	attachmentService := service.NewAttachmentService(attachmentRepo, taskService, notificationService, auditService, uploadDir, d.MaxUploadBytes)
 	dashboardService := service.NewDashboardService(taskRepo, projectRepo, userRepo, tenantRepo, auditService)
 
+	platformService := service.NewPlatformService(repository.NewPlatformRepository(d.Client), auditService)
+
 	// ---- handlers (HTTP) ----
+	platformHandler := handler.NewPlatformHandler(platformService)
 	authHandler := handler.NewAuthHandler(authService)
 	tenantHandler := handler.NewTenantHandler(tenantService)
 	userHandler := handler.NewUserHandler(userService)
@@ -97,7 +100,9 @@ func NewRouter(d Deps) *gin.Engine {
 	// ---- Super Admin only (platform level, no tenant data) ----
 	adminGroup := router.Group("/admin")
 	adminGroup.Use(authMW, middleware.RequireRole(entuser.RoleSuperAdmin))
-	adminGroup.POST("/tenants", tenantHandler.Create)
+	adminGroup.POST("/tenants", platformHandler.RegistrationOpen, tenantHandler.Create)
+	adminGroup.GET("/settings", platformHandler.Get)
+	adminGroup.PUT("/settings", platformHandler.Update)
 	adminGroup.GET("/tenants", tenantHandler.List)
 	adminGroup.PATCH("/tenants/:id/status", tenantHandler.SetStatus)
 	adminGroup.POST("/tenants/:id/admin-password", passwords.ResetOrgAdmin)

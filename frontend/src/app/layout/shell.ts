@@ -16,6 +16,7 @@ const NAV: { label: string; path: string; roles: Role[] }[] = [
   { label: 'Company profile', path: '/organization', roles: ['org_admin'] },
   { label: 'Audit log', path: '/audit', roles: ['org_admin'] },
   { label: 'Organizations', path: '/organizations', roles: ['super_admin'] },
+  { label: 'Platform settings', path: '/settings', roles: ['super_admin'] },
 ];
 
 @Component({
