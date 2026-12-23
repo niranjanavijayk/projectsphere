@@ -6,7 +6,7 @@ A multi-tenant project management system. Many organizations share one applicati
 
 **Stack:** Angular 22, TypeScript, SCSS, Go, Gin, Ent, PostgreSQL 16, Docker, GitHub Actions
 
-**Contents:** [Overview](#overview) · [Features](#features) · [Additional features](#additional-features) · [Engineering highlights](#engineering-highlights) · [Screenshots](#screenshots) · [Roles](#roles) · [Requirements coverage](#requirements-coverage) · [Architecture](#architecture) · [Database](#database) · [Security](#security) · [Run with Docker](#run-with-docker) · [Run for development](#run-for-development) · [Testing](#testing) · [CI/CD pipeline](#cicd-pipeline) · [API](#api) · [Performance](#performance) · [Technical decisions](#technical-decisions) · [Software development life cycle](#software-development-life-cycle) · [Limitations and future work](#limitations-and-future-work) · [Documentation](#documentation)
+**Contents:** [Overview](#overview) · [Features](#features) · [Additional features](#additional-features) · [Engineering highlights](#engineering-highlights) · [Screenshots](#screenshots) · [Roles](#roles) · [Delivered features](#delivered-features) · [Architecture](#architecture) · [Database](#database) · [Security](#security) · [Run with Docker](#run-with-docker) · [Run for development](#run-for-development) · [Testing](#testing) · [CI/CD pipeline](#cicd-pipeline) · [API](#api) · [Performance](#performance) · [Technical decisions](#technical-decisions) · [Software development life cycle](#software-development-life-cycle) · [Limitations and future work](#limitations-and-future-work) · [Documentation](#documentation)
 
 ## Overview
 Organizations often manage work across spreadsheets, emails and chat. ProjectSphere gives each one a secure workspace to plan projects, assign tasks, track deadlines, collaborate and monitor delivery, while keeping its data isolated from other organizations.
@@ -32,7 +32,7 @@ Work added beyond the core requirements:
 - Public landing page
 
 ## Engineering highlights
-| Area | What the project does | Still to do | Details |
+| Area | What the project does | Next steps | Details |
 |---|---|---|---|
 | Advanced system design | Layered backend, shared-database multi-tenancy, request flow and scaling path | Object storage, shared store, background queue | [Architecture](#architecture) |
 | Production-level testing | Tenant isolation and role tests, Angular unit tests, one end-to-end test, CI | Wider coverage and load testing before production | [Testing](#testing) |
@@ -98,7 +98,7 @@ See [all screenshots](docs/SCREENSHOTS.md).
 | Project Manager | Manage their projects, members and tasks |
 | Team Member | View assigned tasks, change status, comment and upload |
 
-## Requirements coverage
+## Delivered features
 | Requirement | Status | Notes |
 |---|---|---|
 | Organization registration and activation | Done | Super Admin |
@@ -109,11 +109,7 @@ See [all screenshots](docs/SCREENSHOTS.md).
 | Dashboards, search, filter, sort, paging | Done | |
 | REST API with Swagger and health check | Done | `/api/swagger`, `/api/health` |
 | Angular lazy routes, guards, interceptor, reactive forms, signals | Done | |
-| Reusable components | Partial | Shared list bar, pipes and states; tables and dialogs are per screen |
-| Automated tests | Partial | Go, Angular and one end-to-end scenario |
 | Docker, Compose and CI | Done | GitHub Actions |
-| Database migrations | Partial | Initial SQL migration added; Ent still creates the schema |
-| Platform settings and support access | Not yet | Super Admin has no access to business data |
 
 ## Architecture
 ```mermaid
@@ -422,6 +418,7 @@ flowchart LR
 | Tokens stay valid until they expire | Short-lived tokens with refresh and revocation |
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
+| Tables and dialogs are built per screen | Shared table and dialog components |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
 | No platform settings or support access | Settings screen and audited, time-limited access |
 
