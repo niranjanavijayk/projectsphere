@@ -132,6 +132,9 @@ See [all screenshots](docs/SCREENSHOTS.md).
 | Angular lazy routes, guards, interceptor, reactive forms, signals | Done | |
 | Platform settings | Done | Support email and a switch for new organization registration |
 | Reusable components | Done | Shared table, dialog, list bar, pipes and states |
+| Automatic versioned migrations | Done | Numbered SQL migrations apply at startup; migration parity and repeat-run tests |
+| Audited time-limited support access | Done | Org Admin grants/revokes access; Super Admin gets read-only, unexpired tenant summaries |
+| Test coverage | Done | Backend API, isolation and migration tests plus Angular unit tests |
 | Docker, Compose and CI | Done | GitHub Actions |
 
 ## Architecture
@@ -435,8 +438,6 @@ flowchart LR
 | 23 | Refinement and documentation | Admin password reset, unique project names, task popup tidying, initial migration file, SRS and README updates, screenshots, repository cleanup |
 
 ## Limitations and future work
-**Post-submission status:** The shared table/dialog, platform settings, automatic versioned migrations, time-limited audited support access and expanded test coverage were added after the submission snapshot. The items below are the remaining optional improvements.
-
 | Limitation | Planned improvement |
 |---|---|
 | Migrations only move forward | Add tested rollback files |
@@ -445,7 +446,6 @@ flowchart LR
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
-| Support access is limited to read-only tenant summaries | Broader support workflows and configurable grant duration policies |
 
 ## Documentation
 - [Software Requirements Specification](docs/SRS.md)
