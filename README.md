@@ -120,7 +120,7 @@ flowchart LR
 ```
 All organizations share one database and schema. Every tenant-owned row has a `tenant_id`, taken only from the verified token, never from the client. Another organization's record returns 404.
 
-See [decisions](docs/DECISIONS.md), [ER diagram](docs/ER_DIAGRAM.md) and [problems log](docs/PROBLEMS_LOG.md).
+See [decisions](docs/DECISIONS.md) and [ER diagram](docs/ER_DIAGRAM.md).
 
 ### Request flow
 ```mermaid
