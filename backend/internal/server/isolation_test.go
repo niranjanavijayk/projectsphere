@@ -139,6 +139,26 @@ func (w *world) createProjectWithTask(t *testing.T) (projectID, taskID int, pmTo
 
 // ---------- TENANT ISOLATION ----------
 
+func TestProjectName_UniqueWithinTenantOnly(t *testing.T) {
+	w := newWorld(t)
+	aToken, bToken := w.login(t, w.aAdmin), w.login(t, w.bAdmin)
+
+	code, _ := w.call(t, aToken, http.MethodPost, "/projects", map[string]any{"name": "Apollo"})
+	expect(t, "first project", code, http.StatusCreated)
+	code, _ = w.call(t, aToken, http.MethodPost, "/projects", map[string]any{"name": " apollo "})
+	expect(t, "same name, same tenant", code, http.StatusConflict)
+	code, _ = w.call(t, bToken, http.MethodPost, "/projects", map[string]any{"name": "Apollo"})
+	expect(t, "same name, other tenant", code, http.StatusCreated)
+
+	code, body := w.call(t, aToken, http.MethodPost, "/projects", map[string]any{"name": "Zeus"})
+	expect(t, "second project", code, http.StatusCreated)
+	url := fmt.Sprintf("/projects/%d", idOf(t, body))
+	code, _ = w.call(t, aToken, http.MethodPatch, url, map[string]any{"name": "APOLLO"})
+	expect(t, "rename onto existing name", code, http.StatusConflict)
+	code, _ = w.call(t, aToken, http.MethodPatch, url, map[string]any{"name": "zeus"})
+	expect(t, "change only the letter case", code, http.StatusOK)
+}
+
 func TestTenantIsolation_OtherTenantGets404(t *testing.T) {
 	w := newWorld(t)
 	projectID, taskID, _ := w.createProjectWithTask(t)

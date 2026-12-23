@@ -45,7 +45,7 @@ import { datesInOrder, problem, title } from '../../shared/validation';
           @if (problem(form.controls.manager, 'Project manager'); as message) { <small class="error">{{ message }}</small> }
           @if (!managers().length) { <small class="error">Add a Project Manager under People first.</small> }
         }
-        <button [disabled]="form.invalid">Create project</button>
+        <button [disabled]="form.invalid || saving()">Create project</button>
         <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
     </dialog>
@@ -106,6 +106,7 @@ export class Projects {
   projects = signal<Project[]>([]);
   loading = signal(true);
   error = signal('');
+  saving = signal(false);
   problem = problem;
   form = inject(FormBuilder).nonNullable.group({
     name: ['', [Validators.required, title]], description: '', priority: 'medium', start: '', end: '',
@@ -141,12 +142,14 @@ export class Projects {
     this.api.delete(p.id).subscribe({ next: () => this.load(), error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)) });
   }
   create() {
+    if (this.saving()) return; // ignore a second submit while the first is still running
+    this.saving.set(true);
     this.error.set('');
     const { start, end, manager, ...rest } = this.form.getRawValue();
     const body = { ...rest, name: rest.name.trim(), start_date: this.toTime(start), end_date: this.toTime(end), manager_id: manager ? +manager : undefined };
     this.api.create(body).subscribe({
-      next: () => { this.form.reset(); this.load(); },
-      error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)),
+      next: () => { this.saving.set(false); this.form.reset(); this.load(); },
+      error: (e: HttpErrorResponse) => { this.saving.set(false); this.error.set(errorMessage(e)); },
     });
   }
 }

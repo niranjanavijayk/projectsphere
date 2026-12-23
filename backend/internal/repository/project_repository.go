@@ -88,6 +88,13 @@ func (r *ProjectRepository) GetInTenant(ctx context.Context, tenantID, id int) (
 	return r.client.Project.Query().Where(entproject.ID(id), entproject.TenantID(tenantID)).Only(ctx)
 }
 
+// NameExists reports whether this tenant already has a project with this name (ignoring case).
+func (r *ProjectRepository) NameExists(ctx context.Context, tenantID int, name string) (bool, error) {
+	return r.client.Project.Query().
+		Where(entproject.TenantID(tenantID), entproject.NameEqualFold(name)).
+		Exist(ctx)
+}
+
 func (r *ProjectRepository) Create(ctx context.Context, tenantID int, in ProjectInput) (*ent.Project, error) {
 	c := r.client.Project.Create().
 		SetTenantID(tenantID).

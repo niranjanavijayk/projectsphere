@@ -71,6 +71,19 @@ func validDates(start, end *time.Time) error {
 	return nil
 }
 
+// checkName stops two projects of one organization from sharing a name.
+// Different organizations may use the same name.
+func (s *ProjectService) checkName(ctx context.Context, tenantID int, name string) error {
+	exists, err := s.projects.NameExists(ctx, tenantID, name)
+	if err != nil {
+		return translate(err)
+	}
+	if exists {
+		return conflict("a project with this name already exists")
+	}
+	return nil
+}
+
 func (s *ProjectService) Create(ctx context.Context, a Actor, req dto.CreateProjectRequest) (*ent.Project, error) {
 	if a.Role != entuser.RoleOrgAdmin && a.Role != entuser.RoleProjectManager {
 		return nil, forbidden("not allowed to create projects")
@@ -88,8 +101,12 @@ func (s *ProjectService) Create(ctx context.Context, a Actor, req dto.CreateProj
 	if err := s.checkManager(ctx, a.TenantID, managerID); err != nil {
 		return nil, translate(err)
 	}
+	name := strings.TrimSpace(req.Name)
+	if err := s.checkName(ctx, a.TenantID, name); err != nil {
+		return nil, err
+	}
 	p, err := s.projects.Create(ctx, a.TenantID, repository.ProjectInput{
-		Name:        strings.TrimSpace(req.Name),
+		Name:        name,
 		Description: req.Description,
 		Status:      entproject.Status(req.Status),
 		Priority:    entproject.Priority(req.Priority),
@@ -149,6 +166,12 @@ func (s *ProjectService) Update(ctx context.Context, a Actor, id int, req dto.Up
 		name := strings.TrimSpace(*req.Name)
 		if name == "" {
 			return nil, invalid("name cannot be empty")
+		}
+		// only check a real rename, so older duplicates can still be edited
+		if !strings.EqualFold(name, p.Name) {
+			if err := s.checkName(ctx, a.TenantID, name); err != nil {
+				return nil, err
+			}
 		}
 		patch.Name = &name
 	}
