@@ -130,6 +130,7 @@ See [all screenshots](docs/SCREENSHOTS.md).
 | Dashboards, search, filter, sort, paging | Done | |
 | REST API with Swagger and health check | Done | `/api/swagger`, `/api/health` |
 | Angular lazy routes, guards, interceptor, reactive forms, signals | Done | |
+| Reusable components | Done | Shared table, dialog, list bar, pipes and states |
 | Docker, Compose and CI | Done | GitHub Actions |
 
 ## Architecture
@@ -440,7 +441,6 @@ flowchart LR
 | Tokens stay valid until they expire | Short-lived tokens with refresh and revocation |
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
-| Tables and dialogs are built per screen | Shared table and dialog components |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
 | No platform settings or support access | Settings screen and audited, time-limited access |
 

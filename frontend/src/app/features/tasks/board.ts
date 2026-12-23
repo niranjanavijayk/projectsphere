@@ -1,3 +1,4 @@
+import { Dialog } from '../../shared/dialog';
 import { DataService } from '../../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -15,13 +16,12 @@ import { notPast, problem, title, today } from '../../shared/validation';
 @Component({
   selector: 'app-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TaskDetail, ListBar],
+  imports: [Dialog, ReactiveFormsModule, TaskDetail, ListBar],
   template: `
     <h1>Task board</h1>
     @if (projectId && canManage) {
       <button class="new" (click)="d.showModal()">+ New task</button>
-    <dialog #d aria-label="New task">
-    <h2>New task</h2>
+    <app-dialog #d heading="New task">
     <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
         <small>* required</small>
         <input formControlName="title" placeholder="Task title *" maxlength="250" />
@@ -38,7 +38,7 @@ import { notPast, problem, title, today } from '../../shared/validation';
         <button [disabled]="form.invalid">Add task</button>
         <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
-    </dialog>
+    </app-dialog>
       @if (people().length) {
         <p class="row">
           <select #u aria-label="Person">

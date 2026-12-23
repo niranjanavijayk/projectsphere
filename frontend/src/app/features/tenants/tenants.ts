@@ -1,6 +1,8 @@
+import { Dialog } from '../../shared/dialog';
+import { DataTable } from '../../shared/data-table';
 import { ResetPassword } from '../../shared/reset-password';
 import { ChangeDetectionStrategy } from '@angular/core';
-import { EmptyState, StatusBadge } from '../../shared/ui';
+import { StatusBadge } from '../../shared/ui';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
@@ -23,12 +25,11 @@ const RULES: Record<string, ValidatorFn> = {
 @Component({
   selector: 'app-tenants',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResetPassword, EmptyState, PasswordToggle, StatusBadge, ReactiveFormsModule, ListBar],
+  imports: [Dialog, DataTable, ResetPassword, PasswordToggle, StatusBadge, ReactiveFormsModule, ListBar],
   template: `
     <h1>Organizations</h1>
     <button class="new" (click)="d.showModal()">+ Add organization</button>
-    <dialog #d aria-label="Add organization">
-    <h2>Add organization</h2>
+    <app-dialog #d heading="Add organization">
     <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
       <small>* required</small>
       @for (f of fields; track f[0]) {
@@ -43,19 +44,17 @@ const RULES: Record<string, ValidatorFn> = {
       <button [disabled]="form.invalid">Add organization</button>
       <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
-    </dialog>
+    </app-dialog>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <app-list-bar [sorts]="['name', 'created_at']" filterKey="status" [filterOptions]="['active', 'inactive']"
       [total]="total()" (changed)="query = $event; load()" />
-    <table>
-      @for (t of tenants(); track t.id) {
-        <tr>
+    <app-data-table [rows]="tenants()" empty="No organizations match.">
+      <ng-template let-t>
           <td>{{ t.name }}</td><td>{{ t.code }}</td><td><app-status-badge [status]="t.status" /></td>
           <td><app-reset-password [tenantId]="t.id" [name]="t.name" /></td>
           <td><button (click)="toggle(t)">{{ t.status === 'active' ? 'Deactivate' : 'Activate' }}</button></td>
-        </tr>
-      } @empty { <tr><td><app-empty-state message="No organizations match." /></td></tr> }
-    </table>
+        </ng-template>
+    </app-data-table>
   `,
 })
 export class Tenants {

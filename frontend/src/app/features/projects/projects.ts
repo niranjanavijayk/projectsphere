@@ -1,3 +1,4 @@
+import { Dialog } from '../../shared/dialog';
 import { DataService } from '../../core/services/data.service';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { DatePipe } from '@angular/common';
@@ -17,15 +18,14 @@ import { datesInOrder, problem, title } from '../../shared/validation';
 @Component({
   selector: 'app-projects',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, RouterLink, DatePipe, ListBar, HasRoleDirective, StatusLabelPipe],
+  imports: [Dialog, ReactiveFormsModule, RouterLink, DatePipe, ListBar, HasRoleDirective, StatusLabelPipe],
   template: `
     <h1>Projects</h1>
     <app-list-bar [sorts]="['name', 'status', 'start_date', 'end_date', 'created_at']" filterKey="status"
       [filterOptions]="statuses" [total]="total()" (changed)="query = $event; load()" />
     <ng-container *appHasRole="['org_admin', 'project_manager']">
       <button class="new" (click)="d.showModal()">+ New project</button>
-    <dialog #d aria-label="New project">
-    <h2>New project</h2>
+    <app-dialog #d heading="New project">
     <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
         <small>* required</small>
         <input formControlName="name" placeholder="Project name *" maxlength="200" />
@@ -48,7 +48,7 @@ import { datesInOrder, problem, title } from '../../shared/validation';
         <button [disabled]="form.invalid || saving()">Create project</button>
         <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
-    </dialog>
+    </app-dialog>
     </ng-container>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <dialog #e aria-label="Edit project">

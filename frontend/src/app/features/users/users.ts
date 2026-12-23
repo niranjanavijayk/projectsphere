@@ -1,6 +1,7 @@
+import { Dialog } from '../../shared/dialog';
+import { DataTable } from '../../shared/data-table';
 import { ResetPassword } from '../../shared/reset-password';
 import { ChangeDetectionStrategy } from '@angular/core';
-import { EmptyState } from '../../shared/ui';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -16,12 +17,11 @@ import { StatusLabelPipe } from '../../shared/pipes';
 @Component({
   selector: 'app-users',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ResetPassword, EmptyState, PasswordToggle, ReactiveFormsModule, ListBar, StatusLabelPipe],
+  imports: [Dialog, DataTable, ResetPassword, PasswordToggle, ReactiveFormsModule, ListBar, StatusLabelPipe],
   template: `
     <h1>People</h1>
     <button class="new" (click)="d.showModal()">+ Add person</button>
-    <dialog #d aria-label="Add person">
-    <h2>Add person</h2>
+    <app-dialog #d heading="Add person">
     <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
       <small>* required</small>
       <input formControlName="name" placeholder="Full name *" />
@@ -40,13 +40,12 @@ import { StatusLabelPipe } from '../../shared/pipes';
       <button [disabled]="form.invalid">Add person</button>
       <button type="button" class="ghost" (click)="d.close()">Cancel</button>
     </form>
-    </dialog>
+    </app-dialog>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <app-list-bar [sorts]="['name', 'email', 'role', 'created_at']" filterKey="role"
       [filterOptions]="['org_admin', 'project_manager', 'team_member']" [total]="total()" (changed)="query = $event; load()" />
-    <table><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
-      @for (u of users(); track u.id) {
-        <tr>
+    <app-data-table [rows]="users()" [headers]="[\'Name\', \'Email\', \'Role\', \'Actions\']" empty="No people match.">
+      <ng-template let-u>
           <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role | statusLabel }}</td>
           <td>
             <div class="user-actions"><button type="button" class="ghost" (click)="edit(u)">Edit name</button>
@@ -58,9 +57,8 @@ import { StatusLabelPipe } from '../../shared/pipes';
               <button class="toggle" (click)="toggle(u)">{{ u.is_active ? 'Deactivate' : 'Activate' }}</button>
             }
           </div></td>
-        </tr>
-      } @empty { <tr><td><app-empty-state message="No people match." /></td></tr> }
-    </table>
+        </ng-template>
+    </app-data-table>
   `,
 })
 export class Users {
