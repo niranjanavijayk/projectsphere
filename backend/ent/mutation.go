@@ -14,6 +14,7 @@ import (
 	"projectsphere/ent/predicate"
 	"projectsphere/ent/project"
 	"projectsphere/ent/projectmember"
+	"projectsphere/ent/supportaccessgrant"
 	"projectsphere/ent/task"
 	"projectsphere/ent/tenant"
 	"projectsphere/ent/user"
@@ -33,16 +34,17 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeAttachment      = "Attachment"
-	TypeAuditLog        = "AuditLog"
-	TypeComment         = "Comment"
-	TypeNotification    = "Notification"
-	TypePlatformSetting = "PlatformSetting"
-	TypeProject         = "Project"
-	TypeProjectMember   = "ProjectMember"
-	TypeTask            = "Task"
-	TypeTenant          = "Tenant"
-	TypeUser            = "User"
+	TypeAttachment         = "Attachment"
+	TypeAuditLog           = "AuditLog"
+	TypeComment            = "Comment"
+	TypeNotification       = "Notification"
+	TypePlatformSetting    = "PlatformSetting"
+	TypeProject            = "Project"
+	TypeProjectMember      = "ProjectMember"
+	TypeSupportAccessGrant = "SupportAccessGrant"
+	TypeTask               = "Task"
+	TypeTenant             = "Tenant"
+	TypeUser               = "User"
 )
 
 // AttachmentMutation represents an operation that mutates the Attachment nodes in the graph.
@@ -5842,6 +5844,873 @@ func (m *ProjectMemberMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown ProjectMember edge %s", name)
+}
+
+// SupportAccessGrantMutation represents an operation that mutates the SupportAccessGrant nodes in the graph.
+type SupportAccessGrantMutation struct {
+	config
+	op               Op
+	typ              string
+	id               *int
+	created_at       *time.Time
+	updated_at       *time.Time
+	tenant_id        *int
+	addtenant_id     *int
+	granted_by_id    *int
+	addgranted_by_id *int
+	reason           *string
+	expires_at       *time.Time
+	revoked_at       *time.Time
+	revoked_by_id    *int
+	addrevoked_by_id *int
+	clearedFields    map[string]struct{}
+	done             bool
+	oldValue         func(context.Context) (*SupportAccessGrant, error)
+	predicates       []predicate.SupportAccessGrant
+}
+
+var _ ent.Mutation = (*SupportAccessGrantMutation)(nil)
+
+// supportaccessgrantOption allows management of the mutation configuration using functional options.
+type supportaccessgrantOption func(*SupportAccessGrantMutation)
+
+// newSupportAccessGrantMutation creates new mutation for the SupportAccessGrant entity.
+func newSupportAccessGrantMutation(c config, op Op, opts ...supportaccessgrantOption) *SupportAccessGrantMutation {
+	m := &SupportAccessGrantMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeSupportAccessGrant,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withSupportAccessGrantID sets the ID field of the mutation.
+func withSupportAccessGrantID(id int) supportaccessgrantOption {
+	return func(m *SupportAccessGrantMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *SupportAccessGrant
+		)
+		m.oldValue = func(ctx context.Context) (*SupportAccessGrant, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().SupportAccessGrant.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withSupportAccessGrant sets the old SupportAccessGrant of the mutation.
+func withSupportAccessGrant(node *SupportAccessGrant) supportaccessgrantOption {
+	return func(m *SupportAccessGrantMutation) {
+		m.oldValue = func(context.Context) (*SupportAccessGrant, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m SupportAccessGrantMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m SupportAccessGrantMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *SupportAccessGrantMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *SupportAccessGrantMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().SupportAccessGrant.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *SupportAccessGrantMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *SupportAccessGrantMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *SupportAccessGrantMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *SupportAccessGrantMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *SupportAccessGrantMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *SupportAccessGrantMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetTenantID sets the "tenant_id" field.
+func (m *SupportAccessGrantMutation) SetTenantID(i int) {
+	m.tenant_id = &i
+	m.addtenant_id = nil
+}
+
+// TenantID returns the value of the "tenant_id" field in the mutation.
+func (m *SupportAccessGrantMutation) TenantID() (r int, exists bool) {
+	v := m.tenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTenantID returns the old "tenant_id" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldTenantID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTenantID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTenantID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTenantID: %w", err)
+	}
+	return oldValue.TenantID, nil
+}
+
+// AddTenantID adds i to the "tenant_id" field.
+func (m *SupportAccessGrantMutation) AddTenantID(i int) {
+	if m.addtenant_id != nil {
+		*m.addtenant_id += i
+	} else {
+		m.addtenant_id = &i
+	}
+}
+
+// AddedTenantID returns the value that was added to the "tenant_id" field in this mutation.
+func (m *SupportAccessGrantMutation) AddedTenantID() (r int, exists bool) {
+	v := m.addtenant_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetTenantID resets all changes to the "tenant_id" field.
+func (m *SupportAccessGrantMutation) ResetTenantID() {
+	m.tenant_id = nil
+	m.addtenant_id = nil
+}
+
+// SetGrantedByID sets the "granted_by_id" field.
+func (m *SupportAccessGrantMutation) SetGrantedByID(i int) {
+	m.granted_by_id = &i
+	m.addgranted_by_id = nil
+}
+
+// GrantedByID returns the value of the "granted_by_id" field in the mutation.
+func (m *SupportAccessGrantMutation) GrantedByID() (r int, exists bool) {
+	v := m.granted_by_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldGrantedByID returns the old "granted_by_id" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldGrantedByID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldGrantedByID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldGrantedByID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldGrantedByID: %w", err)
+	}
+	return oldValue.GrantedByID, nil
+}
+
+// AddGrantedByID adds i to the "granted_by_id" field.
+func (m *SupportAccessGrantMutation) AddGrantedByID(i int) {
+	if m.addgranted_by_id != nil {
+		*m.addgranted_by_id += i
+	} else {
+		m.addgranted_by_id = &i
+	}
+}
+
+// AddedGrantedByID returns the value that was added to the "granted_by_id" field in this mutation.
+func (m *SupportAccessGrantMutation) AddedGrantedByID() (r int, exists bool) {
+	v := m.addgranted_by_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetGrantedByID resets all changes to the "granted_by_id" field.
+func (m *SupportAccessGrantMutation) ResetGrantedByID() {
+	m.granted_by_id = nil
+	m.addgranted_by_id = nil
+}
+
+// SetReason sets the "reason" field.
+func (m *SupportAccessGrantMutation) SetReason(s string) {
+	m.reason = &s
+}
+
+// Reason returns the value of the "reason" field in the mutation.
+func (m *SupportAccessGrantMutation) Reason() (r string, exists bool) {
+	v := m.reason
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReason returns the old "reason" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldReason(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReason is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReason requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReason: %w", err)
+	}
+	return oldValue.Reason, nil
+}
+
+// ClearReason clears the value of the "reason" field.
+func (m *SupportAccessGrantMutation) ClearReason() {
+	m.reason = nil
+	m.clearedFields[supportaccessgrant.FieldReason] = struct{}{}
+}
+
+// ReasonCleared returns if the "reason" field was cleared in this mutation.
+func (m *SupportAccessGrantMutation) ReasonCleared() bool {
+	_, ok := m.clearedFields[supportaccessgrant.FieldReason]
+	return ok
+}
+
+// ResetReason resets all changes to the "reason" field.
+func (m *SupportAccessGrantMutation) ResetReason() {
+	m.reason = nil
+	delete(m.clearedFields, supportaccessgrant.FieldReason)
+}
+
+// SetExpiresAt sets the "expires_at" field.
+func (m *SupportAccessGrantMutation) SetExpiresAt(t time.Time) {
+	m.expires_at = &t
+}
+
+// ExpiresAt returns the value of the "expires_at" field in the mutation.
+func (m *SupportAccessGrantMutation) ExpiresAt() (r time.Time, exists bool) {
+	v := m.expires_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldExpiresAt returns the old "expires_at" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldExpiresAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldExpiresAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldExpiresAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldExpiresAt: %w", err)
+	}
+	return oldValue.ExpiresAt, nil
+}
+
+// ResetExpiresAt resets all changes to the "expires_at" field.
+func (m *SupportAccessGrantMutation) ResetExpiresAt() {
+	m.expires_at = nil
+}
+
+// SetRevokedAt sets the "revoked_at" field.
+func (m *SupportAccessGrantMutation) SetRevokedAt(t time.Time) {
+	m.revoked_at = &t
+}
+
+// RevokedAt returns the value of the "revoked_at" field in the mutation.
+func (m *SupportAccessGrantMutation) RevokedAt() (r time.Time, exists bool) {
+	v := m.revoked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedAt returns the old "revoked_at" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldRevokedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedAt: %w", err)
+	}
+	return oldValue.RevokedAt, nil
+}
+
+// ClearRevokedAt clears the value of the "revoked_at" field.
+func (m *SupportAccessGrantMutation) ClearRevokedAt() {
+	m.revoked_at = nil
+	m.clearedFields[supportaccessgrant.FieldRevokedAt] = struct{}{}
+}
+
+// RevokedAtCleared returns if the "revoked_at" field was cleared in this mutation.
+func (m *SupportAccessGrantMutation) RevokedAtCleared() bool {
+	_, ok := m.clearedFields[supportaccessgrant.FieldRevokedAt]
+	return ok
+}
+
+// ResetRevokedAt resets all changes to the "revoked_at" field.
+func (m *SupportAccessGrantMutation) ResetRevokedAt() {
+	m.revoked_at = nil
+	delete(m.clearedFields, supportaccessgrant.FieldRevokedAt)
+}
+
+// SetRevokedByID sets the "revoked_by_id" field.
+func (m *SupportAccessGrantMutation) SetRevokedByID(i int) {
+	m.revoked_by_id = &i
+	m.addrevoked_by_id = nil
+}
+
+// RevokedByID returns the value of the "revoked_by_id" field in the mutation.
+func (m *SupportAccessGrantMutation) RevokedByID() (r int, exists bool) {
+	v := m.revoked_by_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRevokedByID returns the old "revoked_by_id" field's value of the SupportAccessGrant entity.
+// If the SupportAccessGrant object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *SupportAccessGrantMutation) OldRevokedByID(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRevokedByID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRevokedByID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRevokedByID: %w", err)
+	}
+	return oldValue.RevokedByID, nil
+}
+
+// AddRevokedByID adds i to the "revoked_by_id" field.
+func (m *SupportAccessGrantMutation) AddRevokedByID(i int) {
+	if m.addrevoked_by_id != nil {
+		*m.addrevoked_by_id += i
+	} else {
+		m.addrevoked_by_id = &i
+	}
+}
+
+// AddedRevokedByID returns the value that was added to the "revoked_by_id" field in this mutation.
+func (m *SupportAccessGrantMutation) AddedRevokedByID() (r int, exists bool) {
+	v := m.addrevoked_by_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearRevokedByID clears the value of the "revoked_by_id" field.
+func (m *SupportAccessGrantMutation) ClearRevokedByID() {
+	m.revoked_by_id = nil
+	m.addrevoked_by_id = nil
+	m.clearedFields[supportaccessgrant.FieldRevokedByID] = struct{}{}
+}
+
+// RevokedByIDCleared returns if the "revoked_by_id" field was cleared in this mutation.
+func (m *SupportAccessGrantMutation) RevokedByIDCleared() bool {
+	_, ok := m.clearedFields[supportaccessgrant.FieldRevokedByID]
+	return ok
+}
+
+// ResetRevokedByID resets all changes to the "revoked_by_id" field.
+func (m *SupportAccessGrantMutation) ResetRevokedByID() {
+	m.revoked_by_id = nil
+	m.addrevoked_by_id = nil
+	delete(m.clearedFields, supportaccessgrant.FieldRevokedByID)
+}
+
+// Where appends a list predicates to the SupportAccessGrantMutation builder.
+func (m *SupportAccessGrantMutation) Where(ps ...predicate.SupportAccessGrant) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the SupportAccessGrantMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *SupportAccessGrantMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.SupportAccessGrant, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *SupportAccessGrantMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *SupportAccessGrantMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (SupportAccessGrant).
+func (m *SupportAccessGrantMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *SupportAccessGrantMutation) Fields() []string {
+	fields := make([]string, 0, 8)
+	if m.created_at != nil {
+		fields = append(fields, supportaccessgrant.FieldCreatedAt)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, supportaccessgrant.FieldUpdatedAt)
+	}
+	if m.tenant_id != nil {
+		fields = append(fields, supportaccessgrant.FieldTenantID)
+	}
+	if m.granted_by_id != nil {
+		fields = append(fields, supportaccessgrant.FieldGrantedByID)
+	}
+	if m.reason != nil {
+		fields = append(fields, supportaccessgrant.FieldReason)
+	}
+	if m.expires_at != nil {
+		fields = append(fields, supportaccessgrant.FieldExpiresAt)
+	}
+	if m.revoked_at != nil {
+		fields = append(fields, supportaccessgrant.FieldRevokedAt)
+	}
+	if m.revoked_by_id != nil {
+		fields = append(fields, supportaccessgrant.FieldRevokedByID)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *SupportAccessGrantMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case supportaccessgrant.FieldCreatedAt:
+		return m.CreatedAt()
+	case supportaccessgrant.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case supportaccessgrant.FieldTenantID:
+		return m.TenantID()
+	case supportaccessgrant.FieldGrantedByID:
+		return m.GrantedByID()
+	case supportaccessgrant.FieldReason:
+		return m.Reason()
+	case supportaccessgrant.FieldExpiresAt:
+		return m.ExpiresAt()
+	case supportaccessgrant.FieldRevokedAt:
+		return m.RevokedAt()
+	case supportaccessgrant.FieldRevokedByID:
+		return m.RevokedByID()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *SupportAccessGrantMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case supportaccessgrant.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case supportaccessgrant.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case supportaccessgrant.FieldTenantID:
+		return m.OldTenantID(ctx)
+	case supportaccessgrant.FieldGrantedByID:
+		return m.OldGrantedByID(ctx)
+	case supportaccessgrant.FieldReason:
+		return m.OldReason(ctx)
+	case supportaccessgrant.FieldExpiresAt:
+		return m.OldExpiresAt(ctx)
+	case supportaccessgrant.FieldRevokedAt:
+		return m.OldRevokedAt(ctx)
+	case supportaccessgrant.FieldRevokedByID:
+		return m.OldRevokedByID(ctx)
+	}
+	return nil, fmt.Errorf("unknown SupportAccessGrant field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SupportAccessGrantMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case supportaccessgrant.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case supportaccessgrant.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case supportaccessgrant.FieldTenantID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTenantID(v)
+		return nil
+	case supportaccessgrant.FieldGrantedByID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetGrantedByID(v)
+		return nil
+	case supportaccessgrant.FieldReason:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReason(v)
+		return nil
+	case supportaccessgrant.FieldExpiresAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetExpiresAt(v)
+		return nil
+	case supportaccessgrant.FieldRevokedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedAt(v)
+		return nil
+	case supportaccessgrant.FieldRevokedByID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRevokedByID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SupportAccessGrant field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *SupportAccessGrantMutation) AddedFields() []string {
+	var fields []string
+	if m.addtenant_id != nil {
+		fields = append(fields, supportaccessgrant.FieldTenantID)
+	}
+	if m.addgranted_by_id != nil {
+		fields = append(fields, supportaccessgrant.FieldGrantedByID)
+	}
+	if m.addrevoked_by_id != nil {
+		fields = append(fields, supportaccessgrant.FieldRevokedByID)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *SupportAccessGrantMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case supportaccessgrant.FieldTenantID:
+		return m.AddedTenantID()
+	case supportaccessgrant.FieldGrantedByID:
+		return m.AddedGrantedByID()
+	case supportaccessgrant.FieldRevokedByID:
+		return m.AddedRevokedByID()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *SupportAccessGrantMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case supportaccessgrant.FieldTenantID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddTenantID(v)
+		return nil
+	case supportaccessgrant.FieldGrantedByID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddGrantedByID(v)
+		return nil
+	case supportaccessgrant.FieldRevokedByID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddRevokedByID(v)
+		return nil
+	}
+	return fmt.Errorf("unknown SupportAccessGrant numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *SupportAccessGrantMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(supportaccessgrant.FieldReason) {
+		fields = append(fields, supportaccessgrant.FieldReason)
+	}
+	if m.FieldCleared(supportaccessgrant.FieldRevokedAt) {
+		fields = append(fields, supportaccessgrant.FieldRevokedAt)
+	}
+	if m.FieldCleared(supportaccessgrant.FieldRevokedByID) {
+		fields = append(fields, supportaccessgrant.FieldRevokedByID)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *SupportAccessGrantMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *SupportAccessGrantMutation) ClearField(name string) error {
+	switch name {
+	case supportaccessgrant.FieldReason:
+		m.ClearReason()
+		return nil
+	case supportaccessgrant.FieldRevokedAt:
+		m.ClearRevokedAt()
+		return nil
+	case supportaccessgrant.FieldRevokedByID:
+		m.ClearRevokedByID()
+		return nil
+	}
+	return fmt.Errorf("unknown SupportAccessGrant nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *SupportAccessGrantMutation) ResetField(name string) error {
+	switch name {
+	case supportaccessgrant.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case supportaccessgrant.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case supportaccessgrant.FieldTenantID:
+		m.ResetTenantID()
+		return nil
+	case supportaccessgrant.FieldGrantedByID:
+		m.ResetGrantedByID()
+		return nil
+	case supportaccessgrant.FieldReason:
+		m.ResetReason()
+		return nil
+	case supportaccessgrant.FieldExpiresAt:
+		m.ResetExpiresAt()
+		return nil
+	case supportaccessgrant.FieldRevokedAt:
+		m.ResetRevokedAt()
+		return nil
+	case supportaccessgrant.FieldRevokedByID:
+		m.ResetRevokedByID()
+		return nil
+	}
+	return fmt.Errorf("unknown SupportAccessGrant field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *SupportAccessGrantMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *SupportAccessGrantMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *SupportAccessGrantMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *SupportAccessGrantMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *SupportAccessGrantMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *SupportAccessGrantMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *SupportAccessGrantMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown SupportAccessGrant unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *SupportAccessGrantMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown SupportAccessGrant edge %s", name)
 }
 
 // TaskMutation represents an operation that mutates the Task nodes in the graph.

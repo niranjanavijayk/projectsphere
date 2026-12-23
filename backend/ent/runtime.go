@@ -11,6 +11,7 @@ import (
 	"projectsphere/ent/project"
 	"projectsphere/ent/projectmember"
 	"projectsphere/ent/schema"
+	"projectsphere/ent/supportaccessgrant"
 	"projectsphere/ent/task"
 	"projectsphere/ent/tenant"
 	"projectsphere/ent/user"
@@ -285,6 +286,25 @@ func init() {
 	projectmember.DefaultUpdatedAt = projectmemberDescUpdatedAt.Default.(func() time.Time)
 	// projectmember.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
 	projectmember.UpdateDefaultUpdatedAt = projectmemberDescUpdatedAt.UpdateDefault.(func() time.Time)
+	supportaccessgrantMixin := schema.SupportAccessGrant{}.Mixin()
+	supportaccessgrantMixinFields0 := supportaccessgrantMixin[0].Fields()
+	_ = supportaccessgrantMixinFields0
+	supportaccessgrantFields := schema.SupportAccessGrant{}.Fields()
+	_ = supportaccessgrantFields
+	// supportaccessgrantDescCreatedAt is the schema descriptor for created_at field.
+	supportaccessgrantDescCreatedAt := supportaccessgrantMixinFields0[0].Descriptor()
+	// supportaccessgrant.DefaultCreatedAt holds the default value on creation for the created_at field.
+	supportaccessgrant.DefaultCreatedAt = supportaccessgrantDescCreatedAt.Default.(func() time.Time)
+	// supportaccessgrantDescUpdatedAt is the schema descriptor for updated_at field.
+	supportaccessgrantDescUpdatedAt := supportaccessgrantMixinFields0[1].Descriptor()
+	// supportaccessgrant.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	supportaccessgrant.DefaultUpdatedAt = supportaccessgrantDescUpdatedAt.Default.(func() time.Time)
+	// supportaccessgrant.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	supportaccessgrant.UpdateDefaultUpdatedAt = supportaccessgrantDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// supportaccessgrantDescReason is the schema descriptor for reason field.
+	supportaccessgrantDescReason := supportaccessgrantFields[2].Descriptor()
+	// supportaccessgrant.ReasonValidator is a validator for the "reason" field. It is called by the builders before save.
+	supportaccessgrant.ReasonValidator = supportaccessgrantDescReason.Validators[0].(func(string) error)
 	taskMixin := schema.Task{}.Mixin()
 	taskMixinFields1 := taskMixin[1].Fields()
 	_ = taskMixinFields1

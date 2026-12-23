@@ -131,6 +131,9 @@ See [all screenshots](docs/SCREENSHOTS.md).
 | Angular lazy routes, guards, interceptor, reactive forms, signals | Done | |
 | Platform settings | Done | Support email and a switch for new organization registration |
 | Reusable components | Done | Shared table, dialog, list bar, pipes and states |
+| Automatic versioned migrations | Done | Numbered SQL migrations apply at startup; migration parity and repeat-run tests |
+| Audited time-limited support access | Done | Org Admin grants/revokes access; Super Admin gets read-only, unexpired tenant summaries |
+| Test coverage | Done | Backend API, isolation and migration tests plus Angular unit tests |
 | Docker, Compose and CI | Done | GitHub Actions |
 
 ## Architecture
@@ -442,7 +445,6 @@ flowchart LR
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
-| No support access | Audited, time-limited access |
 
 ## Documentation
 - [Software Requirements Specification](docs/SRS.md)

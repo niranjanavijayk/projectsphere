@@ -27,6 +27,9 @@ type Project func(*sql.Selector)
 // ProjectMember is the predicate function for projectmember builders.
 type ProjectMember func(*sql.Selector)
 
+// SupportAccessGrant is the predicate function for supportaccessgrant builders.
+type SupportAccessGrant func(*sql.Selector)
+
 // Task is the predicate function for task builders.
 type Task func(*sql.Selector)
 

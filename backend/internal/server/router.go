@@ -69,6 +69,7 @@ func NewRouter(d Deps) *gin.Engine {
 	dashboardService := service.NewDashboardService(taskRepo, projectRepo, userRepo, tenantRepo, auditService)
 
 	platformService := service.NewPlatformService(repository.NewPlatformRepository(d.Client), auditService)
+	supportAccessService := service.NewSupportAccessService(repository.NewSupportAccessRepository(d.Client), auditService)
 
 	// ---- handlers (HTTP) ----
 	platformHandler := handler.NewPlatformHandler(platformService)
@@ -82,6 +83,7 @@ func NewRouter(d Deps) *gin.Engine {
 	auditHandler := handler.NewAuditHandler(auditService)
 	attachmentHandler := handler.NewAttachmentHandler(attachmentService, d.MaxUploadBytes)
 	dashboardHandler := handler.NewDashboardHandler(dashboardService)
+	supportAccessHandler := handler.NewSupportAccessHandler(supportAccessService)
 
 	authMW := middleware.Auth(d.JWTSecret, d.Client)
 
@@ -108,6 +110,8 @@ func NewRouter(d Deps) *gin.Engine {
 	adminGroup.POST("/tenants/:id/admin-password", passwords.ResetOrgAdmin)
 	adminGroup.GET("/activity", auditHandler.Platform)
 	adminGroup.GET("/dashboard", dashboardHandler.Platform)
+	adminGroup.GET("/tenants/:id/support-access", supportAccessHandler.AdminStatus)
+	adminGroup.GET("/tenants/:id/support-view", supportAccessHandler.AdminView)
 
 	// ---- tenant users only. The tenant id comes from the JWT, never from the request. ----
 	orgAdmin := entuser.RoleOrgAdmin
@@ -119,6 +123,9 @@ func NewRouter(d Deps) *gin.Engine {
 	// users: Org Admin manages, Project Manager can look people up (to assign work)
 	tenantGroup.GET("/organization", tenantHandler.Profile)
 	tenantGroup.PATCH("/organization", middleware.RequireRole(orgAdmin), tenantHandler.UpdateProfile)
+	tenantGroup.POST("/organization/support-access", middleware.RequireRole(orgAdmin), supportAccessHandler.Grant)
+	tenantGroup.GET("/organization/support-access", middleware.RequireRole(orgAdmin), supportAccessHandler.Status)
+	tenantGroup.POST("/organization/support-access/revoke", middleware.RequireRole(orgAdmin), supportAccessHandler.Revoke)
 	tenantGroup.GET("/users", middleware.RequireRole(orgAdmin, pm), userHandler.List)
 	tenantGroup.GET("/users/:id", middleware.RequireRole(orgAdmin, pm), userHandler.Get)
 	tenantGroup.POST("/users", middleware.RequireRole(orgAdmin), userHandler.Create)

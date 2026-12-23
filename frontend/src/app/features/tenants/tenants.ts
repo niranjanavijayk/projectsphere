@@ -46,6 +46,7 @@ const RULES: Record<string, ValidatorFn> = {
     </form>
     </app-dialog>
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+    @if (supportMessage()) { <p role="status">{{ supportMessage() }}</p> }
     <app-list-bar [sorts]="['name', 'created_at']" filterKey="status" [filterOptions]="['active', 'inactive']"
       [total]="total()" (changed)="query = $event; load()" />
     <app-data-table [rows]="tenants()" empty="No organizations match.">
@@ -53,6 +54,7 @@ const RULES: Record<string, ValidatorFn> = {
           <td>{{ t.name }}</td><td>{{ t.code }}</td><td><app-status-badge [status]="t.status" /></td>
           <td><app-reset-password [tenantId]="t.id" [name]="t.name" /></td>
           <td><button (click)="toggle(t)">{{ t.status === 'active' ? 'Deactivate' : 'Activate' }}</button></td>
+          <td><button type="button" (click)="supportView(t)">Support view</button></td>
         </ng-template>
     </app-data-table>
   `,
@@ -72,6 +74,7 @@ export class Tenants {
   );
   tenants = signal<Tenant[]>([]);
   error = signal('');
+  supportMessage = signal('');
   private fail = (e: HttpErrorResponse) => this.error.set(errorMessage(e));
 
   load() {
@@ -85,5 +88,23 @@ export class Tenants {
   toggle(t: Tenant) {
     this.api.setActive(t.id, t.status !== 'active')
       .subscribe({ next: () => this.load(), error: this.fail });
+  }
+  supportView(t: Tenant) {
+    this.supportMessage.set('');
+    this.api.supportStatus(t.id).subscribe({
+      next: (status) => {
+        if (!status.active) {
+          this.supportMessage.set(`No active support grant for ${t.name}.`);
+          return;
+        }
+        this.api.supportView(t.id).subscribe({
+          next: (view) => this.supportMessage.set(
+            `${view.tenant.name}: ${view.user_count} users, ${view.project_count} projects, ${view.task_count} tasks.`,
+          ),
+          error: this.fail,
+        });
+      },
+      error: this.fail,
+    });
   }
 }
