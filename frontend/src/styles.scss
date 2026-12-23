@@ -137,3 +137,24 @@ app-shell {
   app-bell .notifications { position: relative; justify-content: center; text-align: center; }
   app-bell .unread-count { position: absolute; right: 10px; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; color: $black; background: $silver; border-radius: 999px; font-size: .72rem; }
 }
+
+/* Task details popup. Colours follow currentColor, so both themes work. */
+dialog.task-dialog { width: min(520px, calc(100% - 32px)); max-height: 88vh; padding: 24px; }
+.task-dialog .top, .task-dialog .line, .task-dialog .meta, .task-dialog .file { display: flex; align-items: center; gap: 10px; }
+.task-dialog .top { justify-content: space-between; margin-bottom: 16px; }
+.task-dialog .top h2 { margin: 0; overflow-wrap: anywhere; }
+.task-dialog .top button { flex: none; width: 34px; height: 34px; padding: 0; }
+.task-dialog .line input { flex: 1; min-width: 0; margin: 0; }
+.task-dialog .line button { flex: none; }
+.task-dialog h3 { margin: 24px 0 10px; }
+.task-dialog article { margin-bottom: 8px; padding: 12px 14px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 10px; }
+.task-dialog article p { margin: 6px 0 0; line-height: 1.5; overflow-wrap: anywhere; }
+.task-dialog small, .task-dialog .empty { opacity: .65; }
+.task-dialog .meta .link { margin-left: auto; }
+.task-dialog .file { justify-content: space-between; }
+.task-dialog .file small { display: block; margin-top: 2px; }
+html body dialog.task-dialog button.link { padding: 0; color: inherit; background: none; border: 0; font-size: .82rem; text-decoration: underline; opacity: .7; }
+html body dialog.task-dialog button.link.name { font-size: .9rem; opacity: 1; overflow-wrap: anywhere; text-align: left; }
+.task-dialog input[type="file"] { margin-top: 4px; }
+.task-dialog footer { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
+html body dialog.task-dialog button.danger { color: var(--bad); border-color: var(--bad); }

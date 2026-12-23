@@ -50,18 +50,24 @@ import { notPast, problem, title, today } from '../../shared/validation';
     } @else if (canManage) { <p>Open a project from Projects to add tasks.</p> }
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
 
-    <dialog #detail aria-label="Task details" (close)="selected.set(undefined)">
+    <dialog #detail class="task-dialog" aria-label="Task details" (close)="selected.set(undefined)">
       @if (selected(); as task) {
-        <h2>{{ task.title }}</h2>
+        <div class="top">
+          <h2>{{ task.title }}</h2>
+          <button type="button" class="ghost" aria-label="Close" (click)="detail.close()">✕</button>
+        </div>
         @if (canManage) {
-          <p class="row">
+          <div class="line">
             <input #title aria-label="Title" [value]="task.title" />
             <button type="button" (click)="rename(task, title.value); detail.close()">Save title</button>
-            <button type="button" class="ghost" (click)="remove(task); detail.close()">Delete task</button>
-          </p>
+          </div>
         }
         <app-task-detail [taskId]="task.id" />
-        <button type="button" class="ghost" (click)="detail.close()">Close</button>
+        @if (canManage) {
+          <footer>
+            <button type="button" class="ghost danger" (click)="remove(task); detail.close()">Delete task</button>
+          </footer>
+        }
       }
     </dialog>
 

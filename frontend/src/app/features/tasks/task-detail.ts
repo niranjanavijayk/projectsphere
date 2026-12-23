@@ -18,17 +18,29 @@ interface Attachment { id: number; original_name: string; size_bytes: number; up
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <h3>Comments</h3>
     @for (c of comments(); track c.id) {
-      <p><strong>{{ c.author_name }}</strong> <small>{{ c.created_at | timeAgo }}</small><br />{{ c.body }}<br /><button type="button" class="ghost" (click)="remove('comments', c.id)">Delete comment</button></p>
-    } @empty { <p>No comments yet.</p> }
-    <input #text aria-label="New comment" placeholder="Write a comment" maxlength="5000" />
-    <button type="button" (click)="send(text)">Post comment</button>
+      <article>
+        <div class="meta">
+          <strong>{{ c.author_name }}</strong> <small>{{ c.created_at | timeAgo }}</small>
+          <button type="button" class="link" aria-label="Delete comment" (click)="remove('comments', c.id)">Delete</button>
+        </div>
+        <p>{{ c.body }}</p>
+      </article>
+    } @empty { <p class="empty">No comments yet.</p> }
+    <div class="line">
+      <input #text aria-label="New comment" placeholder="Write a comment" maxlength="5000" (keydown.enter)="send(text)" />
+      <button type="button" (click)="send(text)">Post</button>
+    </div>
 
     <h3>Files</h3>
     @for (a of files(); track a.id) {
-      <p><button type="button" class="ghost" (click)="download(a)">{{ a.original_name }}</button>
-        <small>{{ a.size_bytes / 1024 | number: '1.0-0' }} KB, {{ a.uploaded_by_name }}</small>
-        <button type="button" class="ghost" (click)="remove('attachments', a.id)">Delete file</button></p>
-    } @empty { <p>No files yet.</p> }
+      <article class="file">
+        <div>
+          <button type="button" class="link name" (click)="download(a)">{{ a.original_name }}</button>
+          <small>{{ a.size_bytes < 1024 ? 'Under 1' : (a.size_bytes / 1024 | number: '1.0-0') }} KB · {{ a.uploaded_by_name }}</small>
+        </div>
+        <button type="button" class="link" aria-label="Delete file" (click)="remove('attachments', a.id)">Delete</button>
+      </article>
+    } @empty { <p class="empty">No files yet.</p> }
     <input type="file" aria-label="Upload a file (10 MB maximum)" (change)="upload($any($event.target))" />
   `,
 })
