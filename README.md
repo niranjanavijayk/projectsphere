@@ -1,6 +1,5 @@
 # ProjectSphere
 
-[![CI](https://github.com/niranjanavijayk/projectsphere/actions/workflows/ci.yml/badge.svg)](https://github.com/niranjanavijayk/projectsphere/actions/workflows/ci.yml)
 
 A multi-tenant project management system. Many organizations share one application, and each gets a private workspace for people, projects, tasks and files.
 
