@@ -53,8 +53,9 @@ Open http://localhost:4300 and sign in with the Super Admin values from `.env`.
 ## Tests
     cd backend && go test ./... -p 1 -count=1
     cd frontend && npm test -- --watch=false
+    cd frontend && npm run e2e
 
-CI runs these and builds the Docker images on every push.
+The end-to-end test uses Playwright; it needs the app running and E2E_EMAIL and E2E_PASSWORD set. CI runs the first two and builds the Docker images on every push.
 
 ## API
 | Area | Routes |
