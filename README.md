@@ -430,6 +430,7 @@ flowchart LR
 | 19 | Core backend | Schema, sign-in, roles, tenants, people, projects, tasks, comments, notifications, audit log |
 | 21 | Files and figures | Attachments, dashboard statistics, landing page polish |
 | 22 | Frontend and delivery | Angular screens, theme, Docker, CI, edit and delete, security headers, documentation |
+| 23 | Refinement and documentation | Admin password reset, unique project names, task popup tidying, initial migration file, SRS and README updates, screenshots, repository cleanup |
 
 ## Limitations and future work
 | Limitation | Planned improvement |

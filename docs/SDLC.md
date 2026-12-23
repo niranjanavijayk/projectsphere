@@ -9,6 +9,7 @@ ProjectSphere was built with an iterative and incremental model: each iteration 
 | 19 | Core backend | Schema, sign-in, roles, organizations, people, projects, tasks, comments, notifications, audit log |
 | 21 | Files and figures | Attachments, dashboard statistics, landing page |
 | 22 | Frontend and delivery | Angular screens, theme, Docker, CI, security headers, documentation |
+| 23 | Refinement and documentation | Admin password reset, unique project names, task popup tidying, initial migration file, SRS and README updates, screenshots, repository cleanup |
 
 ## 2. Requirement analysis
 Analysis identified four roles (Super Admin, Organization Admin, Project Manager, Team Member), strict separation between organizations, and the required stack of Angular, Go and PostgreSQL. Detailed requirements are in the [SRS](SRS.md).
