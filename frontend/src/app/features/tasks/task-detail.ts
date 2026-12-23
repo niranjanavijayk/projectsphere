@@ -64,6 +64,10 @@ export class TaskDetail implements OnInit {
     const file = field.files?.[0];
     if (!file) return;
     this.error.set('');
+    if (file.size > 10 * 1024 * 1024) {
+      field.value = '';
+      return this.error.set('That file is larger than 10 MB. Choose a smaller one.');
+    }
     const data = new FormData();
     data.append('file', file);
     this.data.addTaskItem(this.taskId(), 'attachments', data)

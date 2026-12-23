@@ -61,6 +61,7 @@ func NewRouter(d Deps) *gin.Engine {
 	authService := service.NewAuthService(userRepo, d.JWTSecret)
 	tenantService := service.NewTenantService(tenantRepo, auditService)
 	userService := service.NewUserService(userRepo, auditService)
+	passwords := handler.NewPasswordHandler(service.NewPasswordService(userRepo, auditService))
 	projectService := service.NewProjectService(projectRepo, userRepo, notificationService, auditService)
 	taskService := service.NewTaskService(taskRepo, userRepo, projectService, notificationService, auditService)
 	commentService := service.NewCommentService(commentRepo, taskService, notificationService, auditService)
@@ -99,6 +100,7 @@ func NewRouter(d Deps) *gin.Engine {
 	adminGroup.POST("/tenants", tenantHandler.Create)
 	adminGroup.GET("/tenants", tenantHandler.List)
 	adminGroup.PATCH("/tenants/:id/status", tenantHandler.SetStatus)
+	adminGroup.POST("/tenants/:id/admin-password", passwords.ResetOrgAdmin)
 	adminGroup.GET("/activity", auditHandler.Platform)
 	adminGroup.GET("/dashboard", dashboardHandler.Platform)
 
@@ -116,6 +118,7 @@ func NewRouter(d Deps) *gin.Engine {
 	tenantGroup.GET("/users/:id", middleware.RequireRole(orgAdmin, pm), userHandler.Get)
 	tenantGroup.POST("/users", middleware.RequireRole(orgAdmin), userHandler.Create)
 	tenantGroup.PATCH("/users/:id", middleware.RequireRole(orgAdmin), userHandler.Update)
+	tenantGroup.POST("/users/:id/password", middleware.RequireRole(orgAdmin), passwords.ResetUser)
 
 	// projects: everyone can read what they may see; the service decides who can change what
 	tenantGroup.GET("/projects", projectHandler.List)

@@ -12,6 +12,7 @@ import { Query, ProjectService } from '../../core/services/api.services';
 import { ListBar } from '../../shared/list-bar';
 import { HasRoleDirective } from '../../shared/directives';
 import { StatusLabelPipe } from '../../shared/pipes';
+import { datesInOrder, problem, title } from '../../shared/validation';
 
 @Component({
   selector: 'app-projects',
@@ -26,18 +27,23 @@ import { StatusLabelPipe } from '../../shared/pipes';
     <dialog #d aria-label="New project">
     <h2>New project</h2>
     <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
-        <input formControlName="name" placeholder="Project name" />
+        <small>* required</small>
+        <input formControlName="name" placeholder="Project name *" maxlength="200" />
+        @if (problem(form.controls.name, 'Project name'); as message) { <small class="error">{{ message }}</small> }
         <input formControlName="description" placeholder="Description" />
         <select formControlName="priority">
           <option>low</option><option>medium</option><option>high</option><option>critical</option>
         </select>
         <label>Start date <input type="date" formControlName="start" /></label>
         <label>End date <input type="date" formControlName="end" /></label>
+        @if (form.hasError('dateOrder')) { <small class="error">End date cannot be before the start date.</small> }
         @if (isAdmin) {
           <select formControlName="manager" aria-label="Project manager">
-            <option value="">Choose a project manager</option>
+            <option value="">Choose a project manager *</option>
             @for (m of managers(); track m.id) { <option [value]="m.id">{{ m.name }}</option> }
           </select>
+          @if (problem(form.controls.manager, 'Project manager'); as message) { <small class="error">{{ message }}</small> }
+          @if (!managers().length) { <small class="error">Add a Project Manager under People first.</small> }
         }
         <button [disabled]="form.invalid">Create project</button>
         <button type="button" class="ghost" (click)="d.close()">Cancel</button>
@@ -100,7 +106,11 @@ export class Projects {
   projects = signal<Project[]>([]);
   loading = signal(true);
   error = signal('');
-  form = inject(FormBuilder).nonNullable.group({ name: ['', Validators.required], description: '', priority: 'medium', start: '', end: '', manager: '' });
+  problem = problem;
+  form = inject(FormBuilder).nonNullable.group({
+    name: ['', [Validators.required, title]], description: '', priority: 'medium', start: '', end: '',
+    manager: ['', this.isAdmin ? Validators.required : []],
+  }, { validators: datesInOrder('start', 'end') });
 
   constructor() {
     if (this.isAdmin) {
@@ -121,6 +131,8 @@ export class Projects {
   save(id: number, fields: object, start: string, end: string) {
     const body = { ...fields, start_date: this.toTime(start), end_date: this.toTime(end), clear_start_date: !start, clear_end_date: !end };
     this.error.set('');
+    if (!(fields as { name: string }).name.trim()) return this.error.set('Project name is required.');
+    if (start && end && end < start) return this.error.set('End date cannot be before the start date.');
     this.api.update(id, body).subscribe({ next: () => this.load(), error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)) });
   }
   remove(p: Project) {
@@ -131,7 +143,7 @@ export class Projects {
   create() {
     this.error.set('');
     const { start, end, manager, ...rest } = this.form.getRawValue();
-    const body = { ...rest, start_date: this.toTime(start), end_date: this.toTime(end), manager_id: manager ? +manager : undefined };
+    const body = { ...rest, name: rest.name.trim(), start_date: this.toTime(start), end_date: this.toTime(end), manager_id: manager ? +manager : undefined };
     this.api.create(body).subscribe({
       next: () => { this.form.reset(); this.load(); },
       error: (e: HttpErrorResponse) => this.error.set(errorMessage(e)),

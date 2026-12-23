@@ -10,6 +10,7 @@ import { errorMessage } from '../../core/error-message';
 import { Query, TaskService } from '../../core/services/api.services';
 import { ListBar } from '../../shared/list-bar';
 import { TaskDetail } from './task-detail';
+import { notPast, problem, title, today } from '../../shared/validation';
 
 @Component({
   selector: 'app-board',
@@ -22,11 +23,14 @@ import { TaskDetail } from './task-detail';
     <dialog #d aria-label="New task">
     <h2>New task</h2>
     <form class="row" [formGroup]="form" (ngSubmit)="create(); d.close()">
-        <input formControlName="title" placeholder="Task title" />
+        <small>* required</small>
+        <input formControlName="title" placeholder="Task title *" maxlength="250" />
+        @if (problem(form.controls.title, 'Task title'); as message) { <small class="error">{{ message }}</small> }
         <select formControlName="priority">
           <option>low</option><option>medium</option><option>high</option><option>critical</option>
         </select>
-        <input type="date" formControlName="due" aria-label="Due date" />
+        <input type="date" formControlName="due" aria-label="Due date" [min]="minDate" />
+        @if (problem(form.controls.due, 'Due date'); as message) { <small class="error">{{ message }}</small> }
         <select formControlName="assignee" aria-label="Assignee">
           <option value="">Unassigned</option>
           @for (m of members(); track m.user_id) { <option [value]="m.user_id">{{ m.name }}</option> }
@@ -100,7 +104,9 @@ export class Board {
   error = signal('');
   dragged?: Task;
   selected = signal<Task | undefined>(undefined);
-  form = inject(FormBuilder).nonNullable.group({ title: ['', Validators.required], priority: 'medium', due: '', assignee: '' });
+  form = inject(FormBuilder).nonNullable.group({ title: ['', [Validators.required, title]], priority: 'medium', due: ['', notPast], assignee: '' });
+  problem = problem;
+  minDate = today();
 
   constructor() {
     if (this.projectId && this.canManage) {
@@ -126,7 +132,7 @@ export class Board {
     this.error.set('');
     const { title, priority, due, assignee } = this.form.getRawValue();
     const body = {
-      title,
+      title: title.trim(),
       priority,
       due_date: due ? `${due}T00:00:00Z` : null,
       assignee_id: assignee ? Number(assignee) : null,
@@ -138,7 +144,8 @@ export class Board {
   }
   rename(task: Task, title: string) {
     this.error.set('');
-    this.api.update(task.id, { title }).subscribe({ next: () => this.load(), error: this.fail });
+    if (!title.trim()) return this.error.set('Task title is required.');
+    this.api.update(task.id, { title: title.trim() }).subscribe({ next: () => this.load(), error: this.fail });
   }
   remove(task: Task) {
     if (!confirm(`Delete task "${task.title}"?`)) return;

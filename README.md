@@ -10,6 +10,12 @@ A multi-tenant team and resource management platform. Each organization gets a p
 - People, projects, members and a task board
 - Task comments, attachments and in-app notifications
 - Dashboards and an audit log
+- Form validation, password confirmation and show/hide controls, and recent sign-in email suggestions
+
+## Documentation
+- [Software Requirements Specification](docs/SRS.md)
+- [Software Development Life Cycle](docs/SDLC.md)
+- [Postman collection](docs/ProjectSphere.postman_collection.json): import into Postman and set the password variables
 
 ## Roles
 | Role | Can do |
@@ -113,10 +119,11 @@ Docker Compose runs three containers: nginx with the Angular build, the Go API a
 |---|---|---|
 | Backend unit | Passwords, tokens, configuration, request ID, login limit | `go test ./...` |
 | Backend API | Roles, tenant isolation, collaboration, attachments, dashboards | `go test ./... -p 1 -count=1` |
-| Frontend unit | Authentication behaviour | `npm test -- --watch=false` |
+| Frontend unit | Authentication, shared behaviour, password and field rules | `npm test -- --watch=false` |
+| End to end | Organization Admin signs in and creates a project | `npm run e2e` |
 | Pipeline | `go vet`, tests, Angular build, Docker images | GitHub Actions on every push |
 
-Database tests need PostgreSQL running. Frontend coverage is currently small, and there are no end-to-end or load tests yet.
+Database tests need PostgreSQL running. Frontend coverage is still partial: there is one end-to-end scenario and no load tests. The end-to-end test needs the app running and `E2E_EMAIL` and `E2E_PASSWORD` set to an Organization Admin with at least one Project Manager.
 
 ## Performance
 - Composite indexes support the common tenant-scoped filters.

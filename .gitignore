@@ -6,3 +6,5 @@ node_modules/
 coverage.out
 uploads/
 backend/uploads/
+test-results/
+playwright-report/
