@@ -112,7 +112,7 @@ See [all screenshots](docs/SCREENSHOTS.md).
 | Reusable components | Partial | Shared list bar, pipes and states; tables and dialogs are per screen |
 | Automated tests | Partial | Go, Angular and one end-to-end scenario |
 | Docker, Compose and CI | Done | GitHub Actions |
-| Database migrations | Partial | Schema created by Ent; no versioned migration files |
+| Database migrations | Partial | Initial SQL migration added; Ent still creates the schema |
 | Platform settings and support access | Not yet | Super Admin has no access to business data |
 
 ## Architecture
@@ -276,7 +276,7 @@ erDiagram
 - **Tenant isolation:** tenant-owned tables carry a `tenant_id` that queries filter on. Super Admin users have none.
 - **Audit history:** `audit_logs` has no foreign keys, so entries survive deletions.
 - **Indexes:** tasks are indexed by tenant with status, assignee and due date.
-- **Schema creation:** Ent creates and updates tables at startup outside production. Versioned migrations are future work.
+- **Schema creation:** Ent creates and updates tables at startup outside production. An initial migration is in `backend/migrations`; applying migrations automatically is future work.
 
 ## Security
 | Threat | Protection |
@@ -417,7 +417,7 @@ flowchart LR
 ## Limitations and future work
 | Limitation | Planned improvement |
 |---|---|
-| No versioned database migrations | Add migration files; schema is currently created automatically outside production |
+| Migrations are not applied automatically | Run versioned migration files at deployment |
 | No self-service password reset by email | Email reset links and forced change of temporary passwords |
 | Tokens stay valid until they expire | Short-lived tokens with refresh and revocation |
 | Tenant filtering only in application code | PostgreSQL row-level security |
