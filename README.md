@@ -6,7 +6,28 @@ A multi-tenant project management system. Many organizations share one applicati
 
 **Stack:** Angular 22, TypeScript, SCSS, Go, Gin, Ent, PostgreSQL 16, Docker, GitHub Actions
 
-**Contents:** [Overview](#overview) · [Features](#features) · [Additional features](#additional-features) · [Engineering highlights](#engineering-highlights) · [Screenshots](#screenshots) · [Roles](#roles) · [Delivered features](#delivered-features) · [Architecture](#architecture) · [Database](#database) · [Security](#security) · [Run with Docker](#run-with-docker) · [Run for development](#run-for-development) · [Testing](#testing) · [CI/CD pipeline](#cicd-pipeline) · [API](#api) · [Performance](#performance) · [Technical decisions](#technical-decisions) · [Software development life cycle](#software-development-life-cycle) · [Limitations and future work](#limitations-and-future-work) · [Documentation](#documentation)
+**Contents**
+
+- [Overview](#overview)
+- [Features](#features)
+- [Additional features](#additional-features)
+- [Engineering highlights](#engineering-highlights)
+- [Screenshots](#screenshots)
+- [Roles](#roles)
+- [Delivered features](#delivered-features)
+- [Architecture](#architecture)
+- [Database](#database)
+- [Security](#security)
+- [Run with Docker](#run-with-docker)
+- [Run for development](#run-for-development)
+- [Testing](#testing)
+- [CI/CD pipeline](#cicd-pipeline)
+- [API](#api)
+- [Performance](#performance)
+- [Technical decisions](#technical-decisions)
+- [Software development life cycle](#software-development-life-cycle)
+- [Limitations and future work](#limitations-and-future-work)
+- [Documentation](#documentation)
 
 ## Overview
 Organizations often manage work across spreadsheets, emails and chat. ProjectSphere gives each one a secure workspace to plan projects, assign tasks, track deadlines, collaborate and monitor delivery, while keeping its data isolated from other organizations.
