@@ -10,6 +10,7 @@ import (
 	"projectsphere/ent/auditlog"
 	"projectsphere/ent/comment"
 	"projectsphere/ent/notification"
+	"projectsphere/ent/platformsetting"
 	"projectsphere/ent/project"
 	"projectsphere/ent/projectmember"
 	"projectsphere/ent/task"
@@ -81,15 +82,16 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			attachment.Table:    attachment.ValidColumn,
-			auditlog.Table:      auditlog.ValidColumn,
-			comment.Table:       comment.ValidColumn,
-			notification.Table:  notification.ValidColumn,
-			project.Table:       project.ValidColumn,
-			projectmember.Table: projectmember.ValidColumn,
-			task.Table:          task.ValidColumn,
-			tenant.Table:        tenant.ValidColumn,
-			user.Table:          user.ValidColumn,
+			attachment.Table:      attachment.ValidColumn,
+			auditlog.Table:        auditlog.ValidColumn,
+			comment.Table:         comment.ValidColumn,
+			notification.Table:    notification.ValidColumn,
+			platformsetting.Table: platformsetting.ValidColumn,
+			project.Table:         project.ValidColumn,
+			projectmember.Table:   projectmember.ValidColumn,
+			task.Table:            task.ValidColumn,
+			tenant.Table:          tenant.ValidColumn,
+			user.Table:            user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

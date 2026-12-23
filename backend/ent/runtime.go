@@ -7,6 +7,7 @@ import (
 	"projectsphere/ent/auditlog"
 	"projectsphere/ent/comment"
 	"projectsphere/ent/notification"
+	"projectsphere/ent/platformsetting"
 	"projectsphere/ent/project"
 	"projectsphere/ent/projectmember"
 	"projectsphere/ent/schema"
@@ -213,6 +214,29 @@ func init() {
 	notificationDescEntityType := notificationFields[4].Descriptor()
 	// notification.EntityTypeValidator is a validator for the "entity_type" field. It is called by the builders before save.
 	notification.EntityTypeValidator = notificationDescEntityType.Validators[0].(func(string) error)
+	platformsettingMixin := schema.PlatformSetting{}.Mixin()
+	platformsettingMixinFields0 := platformsettingMixin[0].Fields()
+	_ = platformsettingMixinFields0
+	platformsettingFields := schema.PlatformSetting{}.Fields()
+	_ = platformsettingFields
+	// platformsettingDescCreatedAt is the schema descriptor for created_at field.
+	platformsettingDescCreatedAt := platformsettingMixinFields0[0].Descriptor()
+	// platformsetting.DefaultCreatedAt holds the default value on creation for the created_at field.
+	platformsetting.DefaultCreatedAt = platformsettingDescCreatedAt.Default.(func() time.Time)
+	// platformsettingDescUpdatedAt is the schema descriptor for updated_at field.
+	platformsettingDescUpdatedAt := platformsettingMixinFields0[1].Descriptor()
+	// platformsetting.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	platformsetting.DefaultUpdatedAt = platformsettingDescUpdatedAt.Default.(func() time.Time)
+	// platformsetting.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	platformsetting.UpdateDefaultUpdatedAt = platformsettingDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// platformsettingDescSupportEmail is the schema descriptor for support_email field.
+	platformsettingDescSupportEmail := platformsettingFields[0].Descriptor()
+	// platformsetting.SupportEmailValidator is a validator for the "support_email" field. It is called by the builders before save.
+	platformsetting.SupportEmailValidator = platformsettingDescSupportEmail.Validators[0].(func(string) error)
+	// platformsettingDescAllowNewOrganizations is the schema descriptor for allow_new_organizations field.
+	platformsettingDescAllowNewOrganizations := platformsettingFields[1].Descriptor()
+	// platformsetting.DefaultAllowNewOrganizations holds the default value on creation for the allow_new_organizations field.
+	platformsetting.DefaultAllowNewOrganizations = platformsettingDescAllowNewOrganizations.Default.(bool)
 	projectMixin := schema.Project{}.Mixin()
 	projectMixinFields1 := projectMixin[1].Fields()
 	_ = projectMixinFields1

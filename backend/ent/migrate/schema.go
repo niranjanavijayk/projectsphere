@@ -166,6 +166,20 @@ var (
 			},
 		},
 	}
+	// PlatformSettingsColumns holds the columns for the "platform_settings" table.
+	PlatformSettingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "support_email", Type: field.TypeString, Nullable: true, Size: 254},
+		{Name: "allow_new_organizations", Type: field.TypeBool, Default: true},
+	}
+	// PlatformSettingsTable holds the schema information for the "platform_settings" table.
+	PlatformSettingsTable = &schema.Table{
+		Name:       "platform_settings",
+		Columns:    PlatformSettingsColumns,
+		PrimaryKey: []*schema.Column{PlatformSettingsColumns[0]},
+	}
 	// ProjectsColumns holds the columns for the "projects" table.
 	ProjectsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -394,6 +408,7 @@ var (
 		AuditLogsTable,
 		CommentsTable,
 		NotificationsTable,
+		PlatformSettingsTable,
 		ProjectsTable,
 		ProjectMembersTable,
 		TasksTable,
