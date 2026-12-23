@@ -6,7 +6,7 @@ This document states the requirements of ProjectSphere, a web platform where sev
 ## 2. Scope
 In scope: sign-in, organization management, people, projects and members, a task board, comments, file attachments, in-app notifications, dashboards and an audit log.
 
-Not in the current version: platform settings, password reset or change, email notifications, versioned database migrations and server-side rendering.
+Not in the current version: platform settings, self-service password reset or change, email notifications, versioned database migrations and server-side rendering.
 
 ## 3. User roles and permissions
 | Role | Permissions |
@@ -33,6 +33,7 @@ Not in the current version: platform settings, password reset or change, email n
 | FR-12 | Dashboards show counts limited to what the user may see. |
 | FR-13 | Important actions are recorded in an audit log that the Organization Admin can read. |
 | FR-14 | Lists support search, sorting, filtering and paging. |
+| FR-16 | An Organization Admin resets passwords of managers and members; the Super Admin resets Organization Admins. Project names are unique within an organization. |
 | FR-15 | Forms mark required fields and explain invalid input; new passwords are entered twice. |
 
 ## 5. Non-functional requirements
