@@ -49,6 +49,9 @@ Key screenshots are in the [README](../README.md).
 
 ## CI pipeline and deployment
 
+### GitHub Actions pipeline
+![GitHub Actions pipeline](screenshots/G01_ci_pipeline.png)
+
 ### Application containers running
 ![Application containers running](screenshots/G04_docker_containers.png)
 

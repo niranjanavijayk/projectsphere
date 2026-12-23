@@ -10,12 +10,6 @@ A multi-tenant team and resource management platform. Each organization gets a p
 - People, projects, members and a task board
 - Task comments, attachments and in-app notifications
 - Dashboards and an audit log
-- Form validation, password confirmation and show/hide controls, and recent sign-in email suggestions
-
-## Documentation
-- [Software Requirements Specification](docs/SRS.md)
-- [Software Development Life Cycle](docs/SDLC.md)
-- [Postman collection](docs/ProjectSphere.postman_collection.json): import into Postman and set the password variables
 
 ## Roles
 | Role | Can do |
@@ -53,9 +47,8 @@ Open http://localhost:4300 and sign in with the Super Admin values from `.env`.
 ## Tests
     cd backend && go test ./... -p 1 -count=1
     cd frontend && npm test -- --watch=false
-    cd frontend && npm run e2e
 
-The end-to-end test uses Playwright; it needs the app running and E2E_EMAIL and E2E_PASSWORD set. CI runs the first two and builds the Docker images on every push.
+CI runs these and builds the Docker images on every push.
 
 ## API
 | Area | Routes |
@@ -120,11 +113,10 @@ Docker Compose runs three containers: nginx with the Angular build, the Go API a
 |---|---|---|
 | Backend unit | Passwords, tokens, configuration, request ID, login limit | `go test ./...` |
 | Backend API | Roles, tenant isolation, collaboration, attachments, dashboards | `go test ./... -p 1 -count=1` |
-| Frontend unit | Authentication, shared behaviour, password and field rules | `npm test -- --watch=false` |
-| End to end | Organization Admin signs in and creates a project | `npm run e2e` |
+| Frontend unit | Authentication behaviour | `npm test -- --watch=false` |
 | Pipeline | `go vet`, tests, Angular build, Docker images | GitHub Actions on every push |
 
-Database tests need PostgreSQL running. Frontend coverage is still partial: there is one end-to-end scenario and no load tests. The end-to-end test needs the app running and `E2E_EMAIL` and `E2E_PASSWORD` set to an Organization Admin with at least one Project Manager.
+Database tests need PostgreSQL running. Frontend coverage is currently small, and there are no end-to-end or load tests yet.
 
 ## Performance
 - Composite indexes support the common tenant-scoped filters.
@@ -144,148 +136,6 @@ Database tests need PostgreSQL running. Frontend coverage is still partial: ther
 | Best-effort audit and notifications | A logging failure does not block work | Same transaction | An entry can be missed |
 
 Full notes are in the [decision log](docs/DECISIONS.md).
-
-## Software development life cycle
-The project followed an **iterative and incremental** model: each iteration added a working slice, committed with a Conventional Commit message.
-
-```mermaid
-flowchart LR
-  A[Requirements] --> B[Design] --> C[Build] --> D[Test] --> E[Deploy] --> F[Maintain]
-  F -. next iteration .-> A
-```
-
-| Stage | Work done | Output |
-|---|---|---|
-| Requirements | Identified four roles, tenant isolation and the mandatory stack | Features and Roles sections |
-| Design | Chose the layers, tenancy model and data model | [Decision log](docs/DECISIONS.md), [ER diagram](docs/ER_DIAGRAM.md) |
-| Build | Backend first, then the Angular application | Source code and commit history |
-| Test | API, isolation and unit tests, then automated in CI | Testing section |
-| Deploy | Containerised for local deployment | Dockerfiles, Compose file, CI workflow |
-| Maintain | Recorded known gaps for later iterations | Scaling path and remaining risks |
-
-### Iterations (December 2026)
-| Date | Iteration | Delivered |
-|---|---|---|
-| 18 | Setup | Repository, API skeleton, PostgreSQL, configuration |
-| 19 | Core backend | Schema, sign-in, roles, tenants, people, projects, tasks, comments, notifications, audit log |
-| 21 | Files and figures | Attachments, dashboard statistics, landing page polish |
-| 22 | Frontend and delivery | Angular screens, theme, Docker, CI, edit and delete, security headers, documentation |
-
-## Database
-PostgreSQL 16, accessed through the **Ent** ORM. Main columns are shown.
-
-```mermaid
-erDiagram
-  TENANT ||--o{ USER : has
-  TENANT ||--o{ PROJECT : owns
-  TENANT ||--o{ PROJECT_MEMBER : owns
-  TENANT ||--o{ TASK : owns
-  TENANT ||--o{ COMMENT : owns
-  TENANT ||--o{ ATTACHMENT : owns
-  TENANT ||--o{ NOTIFICATION : owns
-  USER ||--o{ PROJECT : manages
-  USER ||--o{ PROJECT_MEMBER : joins
-  USER ||--o{ TASK : "is assigned"
-  USER ||--o{ TASK : creates
-  USER ||--o{ COMMENT : writes
-  USER ||--o{ ATTACHMENT : uploads
-  USER ||--o{ NOTIFICATION : receives
-  PROJECT ||--o{ PROJECT_MEMBER : has
-  PROJECT ||--o{ TASK : contains
-  TASK ||--o{ COMMENT : has
-  TASK ||--o{ ATTACHMENT : has
-  TENANT {
-    int id PK
-    string name UK
-    string code UK
-    string contact_name
-    string contact_email
-    string status
-  }
-  USER {
-    int id PK
-    int tenant_id FK
-    string name
-    string email UK
-    string password_hash
-    string role
-    bool is_active
-  }
-  PROJECT {
-    int id PK
-    int tenant_id FK
-    int manager_id FK
-    string name
-    string status
-    string priority
-    datetime start_date
-    datetime end_date
-  }
-  PROJECT_MEMBER {
-    int id PK
-    int tenant_id FK
-    int project_id FK
-    int user_id FK
-  }
-  TASK {
-    int id PK
-    int tenant_id FK
-    int project_id FK
-    int assignee_id FK
-    int creator_id FK
-    string title
-    string status
-    string priority
-    datetime due_date
-  }
-  COMMENT {
-    int id PK
-    int tenant_id FK
-    int task_id FK
-    int author_id FK
-    string body
-  }
-  ATTACHMENT {
-    int id PK
-    int tenant_id FK
-    int task_id FK
-    int uploaded_by_id FK
-    string original_name
-    string stored_name UK
-    int size_bytes
-  }
-  NOTIFICATION {
-    int id PK
-    int tenant_id FK
-    int user_id FK
-    string type
-    string message
-    bool is_read
-  }
-  AUDIT_LOG {
-    int id PK
-    int tenant_id
-    int actor_id
-    string action
-    string entity_type
-    int entity_id
-  }
-```
-
-| Table | Stores |
-|---|---|
-| tenants | Organizations |
-| users | Accounts, roles and password hashes |
-| projects, project_members | Projects and their teams |
-| tasks | Work items with status, priority and due date |
-| comments, attachments | Discussion and file details for tasks |
-| notifications | In-app alerts |
-| audit_logs | History of who did what |
-
-- **Tenant isolation:** tenant-owned tables carry a `tenant_id` that queries filter on. Super Admin users have none.
-- **Audit history:** `audit_logs` has no foreign keys, so entries survive deletions.
-- **Indexes:** tasks are indexed by tenant with status, assignee and due date.
-- **Schema creation:** Ent creates and updates tables at startup outside production. Versioned migrations are future work.
 
 ## Screenshots
 
@@ -321,6 +171,11 @@ erDiagram
 
 #### Angular unit tests
 ![Angular unit tests](docs/screenshots/F01_frontend_tests.png)
+
+### CI pipeline and deployment
+
+#### GitHub Actions pipeline
+![GitHub Actions pipeline](docs/screenshots/G01_ci_pipeline.png)
 
 ### API (Postman)
 
