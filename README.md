@@ -289,6 +289,31 @@ erDiagram
 
 ## Screenshots
 
+### Application screens
+
+#### Landing page
+![Landing page](docs/screenshots/E00_landing_top.png)
+
+#### Landing page: features and roles (scrolled)
+![Landing page: features and roles (scrolled)](docs/screenshots/E00_landing_features.png)
+
+#### Sign-in page
+![Sign-in page](docs/screenshots/E01_login.png)
+
+#### Organization dashboard
+![Organization dashboard](docs/screenshots/E02_dashboard.png)
+
+#### Project task board
+![Project task board](docs/screenshots/E03_task_board.png)
+
+#### People management
+![People management](docs/screenshots/E04_people.png)
+
+### Responsive design (mobile and tablet)
+
+#### Mobile: dashboard
+![Mobile: dashboard](docs/screenshots/R02_mobile_dashboard.png)
+
 ### Test results
 
 #### Backend tests

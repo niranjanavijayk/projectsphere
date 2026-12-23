@@ -2,6 +2,34 @@
 
 Key screenshots are in the [README](../README.md).
 
+## Application screens
+
+### Landing page
+![Landing page](screenshots/E00_landing_top.png)
+
+### Landing page: features and roles (scrolled)
+![Landing page: features and roles (scrolled)](screenshots/E00_landing_features.png)
+
+### Sign-in page
+![Sign-in page](screenshots/E01_login.png)
+
+### Organization dashboard
+![Organization dashboard](screenshots/E02_dashboard.png)
+
+### Project task board
+![Project task board](screenshots/E03_task_board.png)
+
+### People management
+![People management](screenshots/E04_people.png)
+
+### Task details with comments and attachments
+![Task details with comments and attachments](screenshots/E08_task_detail.png)
+
+## Responsive design (mobile and tablet)
+
+### Mobile: dashboard
+![Mobile: dashboard](screenshots/R02_mobile_dashboard.png)
+
 ## Test results
 
 ### Backend tests

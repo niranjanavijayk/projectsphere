@@ -158,3 +158,11 @@ html body dialog.task-dialog button.link.name { font-size: .9rem; opacity: 1; ov
 .task-dialog input[type="file"] { margin-top: 4px; }
 .task-dialog footer { display: flex; justify-content: flex-end; margin-top: 24px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent); }
 html body dialog.task-dialog button.danger { color: var(--bad); border-color: var(--bad); }
+
+/* People table */
+th { text-align: left; padding: 14px 20px; border-bottom: 1px solid #8884; }
+.user-actions { display: grid; grid-template-columns: 130px 190px 180px 130px; gap: 10px; }
+.user-actions > select { grid-column: 2; }
+.user-actions > app-reset-password { grid-column: 3; }
+.user-actions > .toggle { grid-column: 4; }
+.user-actions > button, .user-actions > select, .user-actions app-reset-password > button { width: 100%; margin: 0; }

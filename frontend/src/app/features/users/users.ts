@@ -44,20 +44,20 @@ import { StatusLabelPipe } from '../../shared/pipes';
     @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
     <app-list-bar [sorts]="['name', 'email', 'role', 'created_at']" filterKey="role"
       [filterOptions]="['org_admin', 'project_manager', 'team_member']" [total]="total()" (changed)="query = $event; load()" />
-    <table>
+    <table><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
       @for (u of users(); track u.id) {
         <tr>
           <td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role | statusLabel }}</td>
           <td>
-            <button type="button" class="ghost" (click)="edit(u)">Edit name</button>
+            <div class="user-actions"><button type="button" class="ghost" (click)="edit(u)">Edit name</button>
             @if (u.id !== me) {
               <select aria-label="Role" (change)="update(u, { role: $any($event.target).value })">
                 @for (r of ['org_admin', 'project_manager', 'team_member']; track r) { <option [value]="r" [selected]="r === u.role">{{ r | statusLabel }}</option> }
               </select>
               @if (u.role === 'project_manager' || u.role === 'team_member') { <app-reset-password [userId]="u.id" [name]="u.name" /> }
-              <button (click)="toggle(u)">{{ u.is_active ? 'Deactivate' : 'Activate' }}</button>
+              <button class="toggle" (click)="toggle(u)">{{ u.is_active ? 'Deactivate' : 'Activate' }}</button>
             }
-          </td>
+          </div></td>
         </tr>
       } @empty { <tr><td><app-empty-state message="No people match." /></td></tr> }
     </table>
