@@ -435,6 +435,8 @@ flowchart LR
 | 23 | Refinement and documentation | Admin password reset, unique project names, task popup tidying, initial migration file, SRS and README updates, screenshots, repository cleanup |
 
 ## Limitations and future work
+**Post-submission status:** The shared table/dialog, platform settings, automatic versioned migrations, time-limited audited support access and expanded test coverage were added after the submission snapshot. The items below are the remaining optional improvements.
+
 | Limitation | Planned improvement |
 |---|---|
 | Migrations only move forward | Add tested rollback files |
@@ -443,7 +445,7 @@ flowchart LR
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
-| Support access is currently limited to read-only tenant summaries | Broader support workflows and configurable grant duration policies |
+| Support access is limited to read-only tenant summaries | Broader support workflows and configurable grant duration policies |
 
 ## Documentation
 - [Software Requirements Specification](docs/SRS.md)
