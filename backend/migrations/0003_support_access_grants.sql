@@ -42,8 +42,8 @@ BEGIN
 END
 $$;
 
-CREATE INDEX IF NOT EXISTS support_access_grants_tenant_id_expires_at
+CREATE INDEX IF NOT EXISTS supportaccessgrant_tenant_id_expires_at
     ON support_access_grants (tenant_id, expires_at);
 
-CREATE INDEX IF NOT EXISTS support_access_grants_tenant_id_revoked_at
+CREATE INDEX IF NOT EXISTS supportaccessgrant_tenant_id_revoked_at
     ON support_access_grants (tenant_id, revoked_at);
