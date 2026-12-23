@@ -113,7 +113,7 @@ See [all screenshots](docs/SCREENSHOTS.md).
 ## Roles
 | Role | Can do |
 |---|---|
-| Super Admin | Manage organizations and view platform totals; no access to their business data |
+| Super Admin | Manage organizations and view platform totals; read-only tenant summary only when the Organization Admin grants access |
 | Organization Admin | Manage people, projects and tasks; read the audit log |
 | Project Manager | Manage their projects, members and tasks |
 | Team Member | View assigned tasks, change status, comment and upload |
@@ -293,6 +293,7 @@ erDiagram
 | comments, attachments | Discussion and file details for tasks |
 | notifications | In-app alerts |
 | audit_logs | History of who did what |
+| support_access_grants | Time-limited support permissions given by organizations |
 
 - **Tenant isolation:** tenant-owned tables carry a `tenant_id` that queries filter on. Super Admin users have none.
 - **Audit history:** `audit_logs` has no foreign keys, so entries survive deletions.
@@ -445,6 +446,9 @@ flowchart LR
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
+| Support access shows only organization details and user, project and task counts | More read-only views, each covered by the grant and audit log |
+| Support access grants last at most 24 hours | Renewal with Organization Admin approval |
+| Support access routes are missing from the OpenAPI file | Document them in `openapi.yaml` |
 
 ## Documentation
 - [Software Requirements Specification](docs/SRS.md)
