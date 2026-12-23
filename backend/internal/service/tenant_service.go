@@ -19,6 +19,9 @@ func NewTenantService(tenants *repository.TenantRepository, audit *AuditService)
 
 // Create: actorID is the Super Admin who made the call (used only for the platform audit log).
 func (s *TenantService) Create(ctx context.Context, actorID int, input repository.CreateTenantInput) (int, error) {
+	if _, err := hashStrong(input.OrgAdminPassword); err != nil {
+		return 0, err
+	}
 	tenant, err := s.tenants.CreateWithOrgAdmin(ctx, input)
 	if err != nil {
 		return 0, err

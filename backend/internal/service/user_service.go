@@ -6,7 +6,6 @@ import (
 
 	"projectsphere/ent"
 	entuser "projectsphere/ent/user"
-	"projectsphere/internal/auth"
 	"projectsphere/internal/dto"
 	"projectsphere/internal/repository"
 )
@@ -33,7 +32,7 @@ func (s *UserService) Create(ctx context.Context, a Actor, req dto.CreateUserReq
 	if role == entuser.RoleSuperAdmin || entuser.RoleValidator(role) != nil {
 		return nil, invalid("invalid role")
 	}
-	hash, err := auth.HashPassword(req.Password)
+	hash, err := hashStrong(req.Password)
 	if err != nil {
 		return nil, err
 	}

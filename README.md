@@ -170,42 +170,139 @@ flowchart LR
 | 21 | Files and figures | Attachments, dashboard statistics, landing page polish |
 | 22 | Frontend and delivery | Angular screens, theme, Docker, CI, edit and delete, security headers, documentation |
 
+## Database
+PostgreSQL 16, accessed through the **Ent** ORM. Main columns are shown.
+
+```mermaid
+erDiagram
+  TENANT ||--o{ USER : has
+  TENANT ||--o{ PROJECT : owns
+  TENANT ||--o{ PROJECT_MEMBER : owns
+  TENANT ||--o{ TASK : owns
+  TENANT ||--o{ COMMENT : owns
+  TENANT ||--o{ ATTACHMENT : owns
+  TENANT ||--o{ NOTIFICATION : owns
+  USER ||--o{ PROJECT : manages
+  USER ||--o{ PROJECT_MEMBER : joins
+  USER ||--o{ TASK : "is assigned"
+  USER ||--o{ TASK : creates
+  USER ||--o{ COMMENT : writes
+  USER ||--o{ ATTACHMENT : uploads
+  USER ||--o{ NOTIFICATION : receives
+  PROJECT ||--o{ PROJECT_MEMBER : has
+  PROJECT ||--o{ TASK : contains
+  TASK ||--o{ COMMENT : has
+  TASK ||--o{ ATTACHMENT : has
+  TENANT {
+    int id PK
+    string name UK
+    string code UK
+    string contact_name
+    string contact_email
+    string status
+  }
+  USER {
+    int id PK
+    int tenant_id FK
+    string name
+    string email UK
+    string password_hash
+    string role
+    bool is_active
+  }
+  PROJECT {
+    int id PK
+    int tenant_id FK
+    int manager_id FK
+    string name
+    string status
+    string priority
+    datetime start_date
+    datetime end_date
+  }
+  PROJECT_MEMBER {
+    int id PK
+    int tenant_id FK
+    int project_id FK
+    int user_id FK
+  }
+  TASK {
+    int id PK
+    int tenant_id FK
+    int project_id FK
+    int assignee_id FK
+    int creator_id FK
+    string title
+    string status
+    string priority
+    datetime due_date
+  }
+  COMMENT {
+    int id PK
+    int tenant_id FK
+    int task_id FK
+    int author_id FK
+    string body
+  }
+  ATTACHMENT {
+    int id PK
+    int tenant_id FK
+    int task_id FK
+    int uploaded_by_id FK
+    string original_name
+    string stored_name UK
+    int size_bytes
+  }
+  NOTIFICATION {
+    int id PK
+    int tenant_id FK
+    int user_id FK
+    string type
+    string message
+    bool is_read
+  }
+  AUDIT_LOG {
+    int id PK
+    int tenant_id
+    int actor_id
+    string action
+    string entity_type
+    int entity_id
+  }
+```
+
+| Table | Stores |
+|---|---|
+| tenants | Organizations |
+| users | Accounts, roles and password hashes |
+| projects, project_members | Projects and their teams |
+| tasks | Work items with status, priority and due date |
+| comments, attachments | Discussion and file details for tasks |
+| notifications | In-app alerts |
+| audit_logs | History of who did what |
+
+- **Tenant isolation:** tenant-owned tables carry a `tenant_id` that queries filter on. Super Admin users have none.
+- **Audit history:** `audit_logs` has no foreign keys, so entries survive deletions.
+- **Indexes:** tasks are indexed by tenant with status, assignee and due date.
+- **Schema creation:** Ent creates and updates tables at startup outside production. Versioned migrations are future work.
+
 ## Screenshots
-### Super Admin sign-in
-![Super Admin sign-in](docs/screenshots/C04_login_super_admin.png)
 
-### Organization Admin sign-in
-![Organization Admin sign-in](docs/screenshots/C05_login_org_admin.png)
+### Test results
 
-### Wrong role is refused
-![Wrong role is refused](docs/screenshots/C09_wrong_role_403.png)
+#### Backend tests
+![Backend tests](docs/screenshots/D04_backend_tests.png)
 
-### Tenant isolation
-![Tenant isolation](docs/screenshots/C10_tenant_isolation_404.png)
+#### Angular unit tests
+![Angular unit tests](docs/screenshots/F01_frontend_tests.png)
 
-### Validation
-![Validation](docs/screenshots/C11_validation_error_400.png)
+### API (Postman)
 
-### Search and paging
-![Search and paging](docs/screenshots/C12_pagination_search.png)
+#### Wrong role returns 403
+![Wrong role returns 403](docs/screenshots/C09_wrong_role_403.png)
 
-### File upload and download
-![File upload and download](docs/screenshots/C13_file_upload_download.png)
+#### Another organization’s record returns 404
+![Another organization’s record returns 404](docs/screenshots/C10_tenant_isolation_404.png)
 
-### Audit log
-![Audit log](docs/screenshots/C18_audit_log_response.png)
+See [all screenshots](docs/SCREENSHOTS.md).
 
-### Dashboard figures
-![Dashboard figures](docs/screenshots/C20_dashboard_stats.png)
-
-### Database indexes
-![Database indexes](docs/screenshots/B04_indexes.png)
-
-### Query plan
-![Query plan](docs/screenshots/B05_explain_analyze.png)
-
-### Tests passing
-![Tests passing](docs/screenshots/D01_go_test_pass.png)
-
-### Coverage
-![Coverage](docs/screenshots/D02_coverage_report.png)

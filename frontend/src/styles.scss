@@ -122,4 +122,18 @@ app-shell, .login {
   .stats dd { font-size: 2.4rem; font-weight: 600; }
   table, dialog, .panel, .notes, .kanban article { border-radius: 14px; }
 }
-app-shell { nav a { padding: 10px 14px; border-radius: 10px; font-weight: 500; } main { padding: 32px 3vw; } }
+app-shell {
+  nav a { padding: 10px 14px; border-radius: 10px; font-weight: 500; }
+  main { padding: 32px 3vw; }
+  header { gap: 12px; }
+  header .account { display: grid; gap: 8px; width: 100%; margin-top: 8px; }
+  header .profile { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: center; gap: 10px; min-width: 0; padding: 12px 10px; border-top: 1px solid $line; border-bottom: 1px solid $line; }
+  header .avatar { display: grid; place-items: center; width: 38px; height: 38px; color: $black; background: $silver; border-radius: 50%; font-size: .78rem; font-weight: 700; letter-spacing: .02em; }
+  header .profile-copy { display: grid; min-width: 0; line-height: 1.25; }
+  header .profile-copy strong { overflow: hidden; color: $white; font-size: .88rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+  header .profile-copy small { margin-top: 3px; color: $muted; font-size: .76rem; }
+  header .account-action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 42px; padding: 9px 12px; }
+  app-bell { position: relative; display: block; width: 100%; }
+  app-bell .notifications { position: relative; justify-content: center; text-align: center; }
+  app-bell .unread-count { position: absolute; right: 10px; display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; color: $black; background: $silver; border-radius: 999px; font-size: .72rem; }
+}

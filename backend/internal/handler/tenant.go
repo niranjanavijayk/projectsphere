@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"errors"
 	"net/http"
 	"strconv"
 
@@ -35,6 +36,10 @@ func (h *TenantHandler) Create(c *gin.Context) {
 		OrgAdminEmail:    req.OrgAdminEmail,
 		OrgAdminPassword: req.OrgAdminPassword,
 	})
+	if errors.Is(err, service.ErrInvalid) {
+		respondError(c, err)
+		return
+	}
 	if err != nil {
 		c.JSON(http.StatusConflict, gin.H{"code": "CONFLICT", "message": "tenant or organization admin already exists"})
 		return

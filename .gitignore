@@ -8,3 +8,11 @@ uploads/
 backend/uploads/
 test-results/
 playwright-report/
+
+.env
+.env.*
+!.env.example
+projectsphere*.sql
+node_modules/
+dist/
+.angular/

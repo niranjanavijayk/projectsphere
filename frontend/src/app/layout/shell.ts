@@ -30,12 +30,22 @@ const NAV: { label: string; path: string; roles: Role[] }[] = [
           <a [routerLink]="item.path" routerLinkActive="active">{{ item.label }}</a>
         }
       </nav>
-      @if (auth.user(); as user) {
-        <span>{{ user.name }}, {{ labels[user.role] }}</span>
-      }
-      @if (auth.role() !== 'super_admin') { <app-bell /> }
-      <button type="button" (click)="toggleTheme()">{{ light ? 'Dark mode' : 'Light mode' }}</button>
-      <button (click)="logout()">Sign out</button>
+      <div class="account">
+        @if (auth.user(); as user) {
+          <div class="profile">
+            <span class="avatar" aria-hidden="true">{{ initials(user.name) }}</span>
+            <span class="profile-copy">
+              <strong>{{ user.name }}</strong>
+              <small>{{ labels[user.role] }}</small>
+            </span>
+          </div>
+        }
+        @if (auth.role() !== 'super_admin') { <app-bell /> }
+        <button type="button" class="account-action" (click)="toggleTheme()" [attr.aria-label]="light ? 'Switch to dark mode' : 'Switch to light mode'">
+          {{ light ? 'Dark mode' : 'Light mode' }}
+        </button>
+        <button type="button" class="account-action" (click)="logout()">Sign out</button>
+      </div>
     </header>
     <main><router-outlet /></main>
   `,
@@ -56,6 +66,15 @@ export class Shell {
   private router = inject(Router);
   labels = ROLE_LABELS;
   links = computed(() => NAV.filter((item) => item.roles.includes(this.auth.role()!)));
+
+  initials(name: string): string {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join('');
+  }
 
   logout() {
     const done = () => {

@@ -20,8 +20,8 @@ export const personName = rule(
 export const title = rule((v) => v.length >= 2 && /[\p{L}\p{N}]/u.test(v), 'Use at least 2 characters, including a letter or number.');
 export const orgCode = rule((v) => /^[A-Za-z0-9_-]{2,50}$/.test(v), 'Use 2 or more letters, numbers, - or _ with no spaces.');
 export const newPassword = rule(
-  (v) => v.length >= 8 && v.length <= 72 && /\p{L}/u.test(v) && /\d/.test(v),
-  'Use 8 to 72 characters with at least one letter and one number.',
+  (v) => v.length >= 8 && v.length <= 72 && /\p{Lu}/u.test(v) && /\p{Ll}/u.test(v) && /\d/.test(v) && /[^\p{L}\p{N}]/u.test(v),
+  'Use 8 to 72 characters with upper and lower case, a number and a symbol.',
 );
 
 /** Today as YYYY-MM-DD in the user's own time zone. */

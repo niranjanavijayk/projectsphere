@@ -10,7 +10,8 @@ describe('field rules', () => {
     expect(ok(email, 'a@acme')).toBe(false);
     expect(ok(personName, "Anne O'Neil")).toBe(true);
     expect(ok(personName, '1234')).toBe(false);
-    expect(ok(newPassword, 'password1')).toBe(true);
+    expect(ok(newPassword, 'Passw0rd!')).toBe(true);
+    expect(ok(newPassword, 'password1')).toBe(false);
     expect(ok(newPassword, 'password')).toBe(false);
   });
 

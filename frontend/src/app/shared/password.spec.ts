@@ -22,9 +22,9 @@ describe('passwords', () => {
 
   it('add person needs matching passwords and does not send the confirmation', () => {
     const page = TestBed.createComponent(Users).componentInstance;
-    page.form.patchValue({ name: 'Asha', email: 'a@x.test', password: 'password1', confirm_password: 'password2' });
+    page.form.patchValue({ name: 'Asha', email: 'a@x.test', password: 'Passw0rd!1', confirm_password: 'Passw0rd!2' });
     expect(page.form.invalid).toBe(true);
-    page.form.patchValue({ confirm_password: 'password1' });
+    page.form.patchValue({ confirm_password: 'Passw0rd!1' });
     expect(page.form.valid).toBe(true);
     page.create();
     const req = TestBed.inject(HttpTestingController).expectOne('/api/users');
@@ -35,11 +35,11 @@ describe('passwords', () => {
     const page = TestBed.createComponent(Tenants).componentInstance;
     page.form.setValue({
       name: 'Acme', code: 'AC1', contact_email: 'c@acme.test', org_admin_name: 'Asha',
-      org_admin_email: 'a@acme.test', org_admin_password: 'password1', confirm_password: 'password1',
+      org_admin_email: 'a@acme.test', org_admin_password: 'Passw0rd!1', confirm_password: 'Passw0rd!1',
     });
-    page.form.controls['confirm_password'].setValue('password2');
+    page.form.controls['confirm_password'].setValue('Passw0rd!2');
     expect(page.form.invalid).toBe(true);
-    page.form.controls['confirm_password'].setValue('password1');
+    page.form.controls['confirm_password'].setValue('Passw0rd!1');
     expect(page.form.valid).toBe(true);
     page.create();
     const req = TestBed.inject(HttpTestingController).expectOne('/api/admin/tenants');
