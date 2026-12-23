@@ -16,6 +16,11 @@ export class DataService {
   auditLog<T>(params: Query) { return this.http.get<Page<T>>('/api/audit-logs', { params }); }
   organization() { return this.http.get<Record<string, string>>('/api/organization'); }
   saveOrganization(body: object) { return this.http.patch('/api/organization', body); }
+  supportAccessStatus() { return this.http.get<{ active: boolean; expires_at?: string; reason?: string; revoked: boolean }>('/api/organization/support-access'); }
+  grantSupportAccess(expires_in_minutes: number, reason: string) {
+    return this.http.post('/api/organization/support-access', { expires_in_minutes, reason });
+  }
+  revokeSupportAccess() { return this.http.post('/api/organization/support-access/revoke', {}); }
   dashboard<T>(url: string) { return this.http.get<T>(url); }
   logout() { return this.http.post('/api/auth/logout', {}); }
   unreadCount() { return this.http.get<{ unread: number }>('/api/notifications/unread-count'); }

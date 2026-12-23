@@ -92,6 +92,18 @@ func (f ProjectMemberFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Valu
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.ProjectMemberMutation", m)
 }
 
+// The SupportAccessGrantFunc type is an adapter to allow the use of ordinary
+// function as SupportAccessGrant mutator.
+type SupportAccessGrantFunc func(context.Context, *ent.SupportAccessGrantMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f SupportAccessGrantFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.SupportAccessGrantMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.SupportAccessGrantMutation", m)
+}
+
 // The TaskFunc type is an adapter to allow the use of ordinary
 // function as Task mutator.
 type TaskFunc func(context.Context, *ent.TaskMutation) (ent.Value, error)

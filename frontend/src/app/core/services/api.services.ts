@@ -20,6 +20,12 @@ export class TenantService {
   list(params: Query) { return this.http.get<Page<Tenant>>('/api/admin/tenants', { params }); }
   create(body: object) { return this.http.post('/api/admin/tenants', body); }
   setActive(id: number, active: boolean) { return this.http.patch(`/api/admin/tenants/${id}/status`, { active }); }
+  supportStatus(id: number) {
+    return this.http.get<{ active: boolean; expires_at?: string; reason?: string; revoked: boolean }>(`/api/admin/tenants/${id}/support-access`);
+  }
+  supportView(id: number) {
+    return this.http.get<{ tenant: Tenant; user_count: number; project_count: number; task_count: number }>(`/api/admin/tenants/${id}/support-view`);
+  }
 }
 
 @Injectable({ providedIn: 'root' })

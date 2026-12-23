@@ -443,7 +443,7 @@ flowchart LR
 | Tenant filtering only in application code | PostgreSQL row-level security |
 | Files and login limit are local to one server | Object storage and a shared store |
 | One end-to-end scenario, partial frontend coverage | More component, end-to-end and load tests |
-| No support access | Audited, time-limited access |
+| Support access is currently limited to read-only tenant summaries | Broader support workflows and configurable grant duration policies |
 
 ## Documentation
 - [Software Requirements Specification](docs/SRS.md)

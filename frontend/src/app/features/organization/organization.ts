@@ -25,6 +25,18 @@ import { email, personName, problem, title } from '../../shared/validation';
         <button [disabled]="form.invalid">Save changes</button>
       </form>
     </app-card>
+    <app-card heading="Support access">
+      <p>Allow a Super Admin to view a read-only summary of this organization temporarily.</p>
+      @if (supportActive()) {
+        <p role="status">Active until {{ supportExpires() }}.</p>
+      } @else {
+        <p>No active support access.</p>
+      }
+      <label>Reason <input [value]="supportReason()" (input)="supportReason.set($any($event.target).value)" /></label>
+      <label>Duration (minutes) <input type="number" min="1" max="1440" [value]="supportMinutes()" (input)="supportMinutes.set(+$any($event.target).value)" /></label>
+      <button type="button" (click)="grantSupport()">Grant temporary access</button>
+      @if (supportActive()) { <button type="button" class="ghost" (click)="revokeSupport()">Revoke access</button> }
+    </app-card>
   `,
 })
 export class Organization implements OnInit {
@@ -36,11 +48,32 @@ export class Organization implements OnInit {
   });
   error = signal('');
   saved = signal(false);
+  supportActive = signal(false);
+  supportExpires = signal('');
+  supportReason = signal('Platform support request');
+  supportMinutes = signal(30);
   problem = problem;
   private fail = (e: HttpErrorResponse) => this.error.set(errorMessage(e));
 
   ngOnInit() {
     this.data.organization().subscribe({ next: (o) => this.form.patchValue(o), error: this.fail });
+    this.loadSupportAccess();
+  }
+  loadSupportAccess() {
+    this.data.supportAccessStatus().subscribe({
+      next: (s) => { this.supportActive.set(s.active); this.supportExpires.set(s.expires_at ?? ''); },
+      error: this.fail,
+    });
+  }
+  grantSupport() {
+    this.error.set('');
+    this.data.grantSupportAccess(this.supportMinutes(), this.supportReason()).subscribe({
+      next: () => this.loadSupportAccess(), error: this.fail,
+    });
+  }
+  revokeSupport() {
+    this.error.set('');
+    this.data.revokeSupportAccess().subscribe({ next: () => this.loadSupportAccess(), error: this.fail });
   }
   save() {
     this.error.set('');

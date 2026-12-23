@@ -34,7 +34,7 @@ Format: Context -> Decision -> Why -> Alternatives -> Trade-offs / what I'd impr
 - **Decision:** Super Admin has `tenant_id = NULL` and can only call `/admin/*` endpoints (tenants, platform stats). No access to tenant business tables.
 - **Why:** Spec says support access must be *explicitly authorized*, so default is no access.
 - **Improve:** a time-limited, audited "support grant" the Org Admin can enable.
-- **Status:** [ ] decided  **Notes:**
+- **Status:** [x] decided  **Notes:** Org Admins grant or revoke temporary access (up to 24 hours). Super Admin support view is read-only and requires an active, unexpired grant; grant, revoke and view actions are audited.
 
 ## D-05  RBAC model
 - **Decision:** Fixed roles: super_admin, org_admin, project_manager, team_member. Gin middleware `RequireRole(...)` per route group, plus resource checks in services (e.g. team member can only update status of **their own** task; PM only manages projects they manage).
