@@ -1,3 +1,5 @@
+// TEST: checks paging and id input
+
 package handler
 
 import (

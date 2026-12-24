@@ -1,3 +1,5 @@
+// TEST: checks dialog table
+
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DataTable } from './data-table';

@@ -1,3 +1,5 @@
+// TEST: checks database connection
+
 package database
 
 import (

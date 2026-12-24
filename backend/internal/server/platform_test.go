@@ -1,3 +1,5 @@
+// TEST: checks platform settings and support access
+
 package server
 
 import (

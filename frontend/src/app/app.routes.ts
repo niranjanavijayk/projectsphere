@@ -1,6 +1,8 @@
+// Imports
 import { Routes } from '@angular/router';
 import { authGuard, roleGuard } from './core/guards';
 
+// Lazy loading: a page downloads only when opened
 const dashboard = () => import('./features/dashboard/dashboard').then((m) => m.Dashboard);
 
 export const routes: Routes = [

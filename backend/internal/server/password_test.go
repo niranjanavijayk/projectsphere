@@ -1,3 +1,5 @@
+// TEST: checks password rules
+
 package server
 
 import (

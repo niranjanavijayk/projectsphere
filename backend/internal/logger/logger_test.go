@@ -1,3 +1,5 @@
+// TEST: checks logging
+
 package logger
 
 import (

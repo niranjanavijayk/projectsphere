@@ -1,5 +1,6 @@
 export type Role = 'super_admin' | 'org_admin' | 'project_manager' | 'team_member';
 
+// Shape of a user
 export interface User {
   id: number;
   name: string;

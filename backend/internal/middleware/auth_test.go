@@ -1,3 +1,5 @@
+// TEST: checks authentication and roles
+
 package middleware
 
 import (

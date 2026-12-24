@@ -1,8 +1,10 @@
-package schema
+package schema // Part of the "schema" package
 
+// Imports
 import (
 	"time"
 
+	// Imports
 	"entgo.io/ent"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
@@ -13,8 +15,12 @@ import (
 type TimeMixin struct{ mixin.Schema }
 
 func (TimeMixin) Fields() []ent.Field {
+	// Return the result
 	return []ent.Field{
+		// Column created_at (Time)
 		field.Time("created_at").Default(time.Now).Immutable(),
+
+		// Column updated_at (Time)
 		field.Time("updated_at").Default(time.Now).UpdateDefault(time.Now),
 	}
 }
@@ -25,13 +31,17 @@ func (TimeMixin) Fields() []ent.Field {
 type TenantMixin struct{ mixin.Schema }
 
 func (TenantMixin) Fields() []ent.Field {
+	// Return the result
 	return []ent.Field{
+		// Column tenant_id (Int)
 		field.Int("tenant_id").Immutable(),
 	}
 }
 
 func (TenantMixin) Edges() []ent.Edge {
+	// Return the result
 	return []ent.Edge{
+		// Relationship: tenant
 		edge.To("tenant", Tenant.Type).
 			Field("tenant_id").
 			Unique().

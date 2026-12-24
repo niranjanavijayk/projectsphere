@@ -1,3 +1,5 @@
+// TEST: checks file upload and download
+
 package server
 
 import (

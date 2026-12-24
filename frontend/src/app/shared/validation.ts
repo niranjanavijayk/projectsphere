@@ -1,7 +1,10 @@
+// Imports
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 
+// Helper to build custom validators
 const rule = (ok: (value: string) => boolean, message: string): ValidatorFn =>
   (control: AbstractControl): ValidationErrors | null => {
+    // Keep value
     const value = String(control.value ?? '').trim();
     // Empty values are left to `required`, so optional fields stay optional.
     return !value || ok(value) ? null : { rule: message };
@@ -31,13 +34,21 @@ export const notPast = rule((v) => v >= today(), 'The date cannot be in the past
 export const datesInOrder =
   (start: string, end: string): ValidatorFn =>
   (form) => {
+    // Keep from
     const from = form.get(start)?.value;
+
+    // Keep to
     const to = form.get(end)?.value;
+
+    // Return the result
     return from && to && to < from ? { dateOrder: true } : null;
   };
 
 /** Message to show under a field, only after the user has left it. */
 export function problem(control: AbstractControl, label: string): string {
+  // Check the condition
   if (!control.touched || !control.errors) return '';
+
+  // Return the result
   return control.errors['required'] ? `${label} is required.` : (control.errors['rule'] ?? '');
 }

@@ -1,15 +1,19 @@
-package middleware
+package middleware // Part of the "middleware" package
 
+// Imports
 import (
 	"log/slog"
 	"time"
 
+	// Imports
 	"github.com/gin-gonic/gin"
 )
 
 // AccessLog writes one structured log line per request.
 func AccessLog(log *slog.Logger) gin.HandlerFunc {
+	// Return the result
 	return func(c *gin.Context) {
+		// Start comes from now
 		start := time.Now()
 		c.Next()
 		log.Info("request",

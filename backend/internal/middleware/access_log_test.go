@@ -1,3 +1,5 @@
+// TEST: checks request logging
+
 package middleware
 
 import (

@@ -1,3 +1,5 @@
+// TEST: checks basic routes
+
 package server
 
 import (

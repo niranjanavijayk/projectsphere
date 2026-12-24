@@ -166,3 +166,119 @@ th { text-align: left; padding: 14px 20px; border-bottom: 1px solid #8884; }
 .user-actions > app-reset-password { grid-column: 3; }
 .user-actions > .toggle { grid-column: 4; }
 .user-actions > button, .user-actions > select, .user-actions app-reset-password > button { width: 100%; margin: 0; }
+
+label:has(> input[type="checkbox"]) {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0;
+}
+label > input[type="checkbox"] {
+  width: auto;
+  margin: 0;
+}
+
+form label:has(> input[type="checkbox"]) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px;
+  margin: 16px 0;
+}
+form label > input[type="checkbox"] {
+  width: 16px !important;
+  height: 16px;
+  margin: 0 !important;
+  flex: none;
+}
+
+app-reset-password > button {
+  white-space: nowrap;
+  height: auto;
+  min-height: 44px;
+  padding: 8px;
+}
+
+button {
+  height: auto;
+  min-height: 44px;
+  padding-inline: 16px;
+  line-height: 1.2;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+button {
+  white-space: nowrap !important;
+  height: auto !important;
+  min-height: 44px;
+}
+
+:is(dialog, [role="dialog"], [class*="modal"], [class*="dialog"]) {
+  form, &:is(form) {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 12px;
+  }
+  label:not(:has(> input[type="checkbox"])) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    text-align: left;
+  }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea, button[type="submit"], form > button {
+    width: 100% !important;
+    margin: 0 !important;
+    box-sizing: border-box;
+  }
+}
+
+:is(dialog, [role="dialog"], [class*="modal"], [class*="dialog"]) form label:not(:has(> input[type="checkbox"])) {
+  width: 100% !important;
+  align-self: stretch !important;
+  align-items: stretch !important;
+}
+:is(dialog, [role="dialog"], [class*="modal"], [class*="dialog"]) div:has(> label > input[type="date"], > button) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+}
+:is(dialog, [role="dialog"], [class*="modal"], [class*="dialog"]) input[type="date"],
+:is(dialog, [role="dialog"], [class*="modal"], [class*="dialog"]) button:not(:has(svg)) {
+  width: 100% !important;
+  max-width: none !important;
+  align-self: stretch !important;
+  margin-inline: 0 !important;
+}
+
+form *:has(> input[type="date"]) {
+  width: 100% !important;
+  align-self: stretch !important;
+}
+form input[type="date"] {
+  width: 100% !important;
+  box-sizing: border-box;
+}
+
+dialog p.row {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 12px;
+}
+dialog p.row > label {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+dialog p.row > label > input[type="date"] {
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box;
+}

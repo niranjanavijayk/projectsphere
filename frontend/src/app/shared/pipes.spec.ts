@@ -1,3 +1,5 @@
+// TEST: checks pipes
+
 import { StatusLabelPipe, TimeAgoPipe } from './pipes';
 
 describe('pipes', () => {

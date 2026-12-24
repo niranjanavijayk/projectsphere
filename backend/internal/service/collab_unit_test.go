@@ -1,3 +1,5 @@
+// TEST: checks notification helpers
+
 package service
 
 import (

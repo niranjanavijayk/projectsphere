@@ -1,3 +1,5 @@
+// TEST: checks settings loading
+
 package config
 
 import "testing"

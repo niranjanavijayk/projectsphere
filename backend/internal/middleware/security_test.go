@@ -1,3 +1,5 @@
+// TEST: checks login limit and security
+
 package middleware
 
 import (

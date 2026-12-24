@@ -1,3 +1,5 @@
+// TEST: checks health check
+
 package handler
 
 import (

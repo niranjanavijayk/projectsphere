@@ -1,3 +1,5 @@
+// TEST: checks database schema
+
 package schema
 
 import (

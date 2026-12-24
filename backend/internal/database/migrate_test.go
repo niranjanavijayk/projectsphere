@@ -1,3 +1,5 @@
+// TEST: checks database migrations
+
 package database
 
 import (

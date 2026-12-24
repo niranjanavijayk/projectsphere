@@ -1,3 +1,5 @@
+// TEST: checks file name and type helpers
+
 package service
 
 import (

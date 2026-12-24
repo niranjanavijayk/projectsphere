@@ -1,3 +1,5 @@
+// TEST: checks dashboard numbers
+
 package server
 
 import (

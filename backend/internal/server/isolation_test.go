@@ -1,3 +1,5 @@
+// TEST: checks tenant isolation and roles
+
 package server
 
 import (

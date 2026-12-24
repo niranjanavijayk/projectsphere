@@ -1,3 +1,5 @@
+// TEST: checks comments, notifications and audit log
+
 package server
 
 import (

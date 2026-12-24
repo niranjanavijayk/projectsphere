@@ -1,3 +1,5 @@
+// TEST: checks validation
+
 import { FormControl, FormGroup } from '@angular/forms';
 import { recentEmails, rememberEmail } from '../core/recent-emails';
 import { datesInOrder, email, newPassword, notPast, personName, problem, today } from './validation';

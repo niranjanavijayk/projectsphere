@@ -1,3 +1,5 @@
+// TEST: checks error mapping
+
 package service
 
 import (

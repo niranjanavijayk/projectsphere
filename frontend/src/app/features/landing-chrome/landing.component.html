@@ -1,10 +1,12 @@
 <div class="landing">
+  <!-- Top bar -->
   <nav class="nav">
     <button class="nav__brand" data-top>ProjectSphere</button>
     <span class="nav__links"><button class="nav__link" data-go="features">Features</button><button class="nav__link" data-go="roles">Roles</button></span>
     <a class="button button--outline" routerLink="/login">Sign in</a>
   </nav>
 
+  <!-- Main headline and sign-in button -->
   <header class="hero">
     <div class="hero__content">
       <h1 class="hero__title">One platform,<br>every team<br><strong>on track</strong></h1>
@@ -14,6 +16,7 @@
     <div class="ring" tabindex="0" role="button" aria-label="Send a light pulse through the ring"><i class="ring__layer ring__layer--disc"></i><i class="ring__layer ring__layer--line"></i><i class="ring__layer ring__layer--band"></i></div>
   </header>
 
+  <!-- Preview with example numbers -->
   <section class="dashboard js-tilt js-reveal">
     <aside class="dashboard__sidebar"><b class="dashboard__brand">ProjectSphere</b><button class="dashboard__item dashboard__item--active" data-tab="dashboard" aria-pressed="true">Dashboard</button><button class="dashboard__item" data-tab="projects" aria-pressed="false">Projects</button><button class="dashboard__item" data-tab="tasks" aria-pressed="false">Tasks</button></aside>
     <div class="dashboard__main">
@@ -26,6 +29,7 @@
     </div>
   </section>
 
+  <!-- Feature cards -->
   <section id="features" class="features">
     <article class="features__item js-reveal js-glow"><h3>Plan projects</h3><p>Set dates and priorities, name a manager and add the team.</p></article>
     <article class="features__item js-reveal js-glow"><h3>Assign tasks</h3><p>Give every task a clear owner and due date.</p></article>
@@ -35,6 +39,7 @@
     <article class="features__item js-reveal js-glow"><h3>Stay in control</h3><p>Separate records for each organization, with audit history.</p></article>
   </section>
 
+  <!-- Role tabs, switched by CSS -->
   <section id="roles" class="roles js-reveal">
     <h2>Who uses ProjectSphere</h2>
     <input class="roles__input" type="radio" name="role" id="role-1" checked><label class="roles__tab" for="role-1">Super Admin</label>
@@ -47,5 +52,6 @@
     <p class="roles__text roles__text--4">Sees assigned tasks, updates their status, comments and uploads deliverables.</p>
   </section>
 
+  <!-- Footer -->
   <footer class="footer">ProjectSphere · Team and resource management</footer>
 </div>

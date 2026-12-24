@@ -1,3 +1,5 @@
+// TEST: checks login tokens
+
 package auth
 
 import (

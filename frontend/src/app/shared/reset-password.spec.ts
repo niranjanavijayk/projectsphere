@@ -1,3 +1,5 @@
+// TEST: checks reset password
+
 import { STRONG } from './reset-password';
 
 describe('temporary password rule', () => {

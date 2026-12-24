@@ -1,3 +1,5 @@
+// TEST: checks workflow
+
 import { expect, test } from '@playwright/test';
 
 // Run against the Docker app with an Organization Admin's login in E2E_EMAIL and E2E_PASSWORD.
